@@ -12922,6 +12922,63 @@ body { background:var(--paper); font-family:var(--font-body); }
 }
 .hero__note--action:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
+/* new ride */
+.lr { --step:11.6px; overscroll-behavior:contain; position:fixed; inset:0; z-index:50; overflow-y:auto; display:flex; flex-direction:column;
+  align-items:center; background:var(--accent); color:var(--ink); animation:fade-in .18s ease; }
+.lr__top, .lr__panel { width:100%; max-width:430px; }
+.lr__top { flex:1 0 auto; display:flex; flex-direction:column; padding:max(20px, calc(env(safe-area-inset-top) + 8px)) 0 clamp(16px, 3.5vh, 30px); }
+.lr__bar { display:flex; justify-content:space-between; align-items:center; padding:0 16px; }
+.lr__bike { position:relative; display:flex; align-items:center; gap:10px; height:48px; padding:0 20px; border-radius:var(--r-pill);
+  background:#fff; font-size:15px; max-width:70%; cursor:pointer; }
+.lr__bike span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lr__bike svg { width:16px; height:16px; flex:none; }
+.lr select, .lr__date input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
+.lr__bike:focus-within, .lr__date:focus-within { outline:2px solid var(--ink); outline-offset:3px; }
+.lr h1 { font-family:var(--font-display); font-size:42px; font-weight:300; letter-spacing:-.04em; line-height:1.1; padding:0 20px; margin-top:clamp(12px, 2.6vh, 22px); }
+.lr h1 b { font-weight:500; }
+.lr__date { position:relative; align-self:flex-start; margin:2px 0 0 21px; padding:6px 0; font-size:15px; color:rgba(15,17,15,.68); cursor:pointer; border-radius:6px; }
+.lr__km { flex:1; display:flex; align-items:baseline; align-content:center; justify-content:center; font-family:var(--font-display);
+  font-weight:300; letter-spacing:-.07em; line-height:1; font-size:min(150px, 19vh); padding:clamp(4px, 2vh, 20px) 0; cursor:text; }
+.lr__km--3 { font-size:min(136px, 19vh); } .lr__km--4 { font-size:min(112px, 17vh); } .lr__km--5 { font-size:min(92px, 15vh); }
+.lr__num { position:relative; }
+.lr__num span { display:block; visibility:hidden; padding:0 .14em; white-space:pre; }
+.lr__num input { position:absolute; inset:0; width:100%; height:100%; min-width:0; padding:0; border:none; background:none; color:inherit; font:inherit; letter-spacing:inherit;
+  text-align:center; outline:none; border-radius:0; }
+.lr__num input::placeholder { color:inherit; opacity:.3; }
+.lr__num input:focus { background:linear-gradient(var(--ink), var(--ink)) 50% 96% / 72% 2px no-repeat; }
+.lr__km small { margin-left:-10px; font-size:26px; font-weight:400; letter-spacing:-.03em; }
+.lr__dial { position:relative; height:66px; margin-top:clamp(0px, 1.5vh, 14px); }
+.lr__dial > i { position:absolute; left:50%; top:0; width:4px; height:66px; margin-left:-2px; border-radius:2px; background:var(--ink); pointer-events:none; }
+.lr__scroll { height:66px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; touch-action:pan-x; cursor:grab; overscroll-behavior:contain;
+  -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,.38) calc(50% - 99px), #000 calc(50% - 98px), #000 calc(50% + 98px), rgba(0,0,0,.38) calc(50% + 99px));
+  mask-image:linear-gradient(90deg, rgba(0,0,0,.38) calc(50% - 99px), #000 calc(50% - 98px), #000 calc(50% + 98px), rgba(0,0,0,.38) calc(50% + 99px)); }
+.lr__scroll::-webkit-scrollbar { display:none; }
+.lr__ticks { height:66px; box-sizing:content-box; width:calc(300 * var(--step)); padding:0 50%;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px calc(5 * var(--step))) content-box 0 100% / 100% 46px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px var(--step)) content-box 0 100% / 100% 24px no-repeat;
+  transform:translate(-1px, -4px); }
+.lr .lr__panel { flex:none; border-radius:38px 38px 0 0; background:#171918; padding:22px 20px calc(16px + env(safe-area-inset-bottom)); }
+.lr__head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.lr__head h2 { font-family:var(--font-display); font-size:18px; font-weight:400; letter-spacing:-.02em; }
+.lr__head button { min-height:44px; margin:-11px -6px; padding:0 6px; border:none; background:none; color:rgba(255,255,255,.62); font:inherit; font-size:14px; cursor:pointer; }
+.lr__part { display:flex; align-items:center; gap:12px; padding:13px 0; border-top:1px solid rgba(255,255,255,.12); --c:#fff; }
+.lr__part--near { --c:var(--accent); } .lr__part--over { --c:var(--warn); }
+.lr__part .circle { width:42px; height:42px; background:rgba(255,255,255,.1); color:#fff; cursor:default; }
+.lr__part > div { flex:1; min-width:0; }
+.lr__part p { display:flex; align-items:baseline; gap:8px; font-size:15px; letter-spacing:-.01em; margin-bottom:9px; font-variant-numeric:tabular-nums; }
+.lr__part p span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lr__part s { text-decoration:none; color:rgba(255,255,255,.5); }
+.lr__part b { font-weight:400; white-space:nowrap; }
+.lr__track { height:8px; border-radius:4px; background:rgba(255,255,255,.12); overflow:hidden; }
+.lr__track i { display:block; height:100%; border-radius:4px;
+  background:repeating-linear-gradient(-60deg, var(--c) 0 4px, transparent 4px 7px); }
+.lr__none { padding:18px 0 22px; border-top:1px solid rgba(255,255,255,.12); color:rgba(255,255,255,.6); font-size:14px; line-height:1.5; }
+.lr__more { padding-top:4px; }
+.lr .lr__save { position:sticky; bottom:calc(16px + env(safe-area-inset-bottom)); height:60px; margin-top:8px; font-size:17px; color:var(--ink); box-shadow:0 0 0 10px #171918, 0 30px 0 10px #171918; }
+.lr .lr__save:disabled { opacity:1; background:#3a3d2a; color:rgba(255,255,255,.45); }
+@media (max-height:800px) { .lr__part { padding:9px 0; } .lr .lr__panel { padding-top:18px; } }
+
 /* 3D bike */
 .hero--3d { background:linear-gradient(180deg, #FFFFFF 0%, #E4E7E1 58%, #C9CDC5 100%); min-height:430px; }
 .b3d { position:absolute; inset:0 0 178px; }
@@ -13313,7 +13370,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
 .spin { animation:spin 1s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 
-@media (prefers-reduced-motion:reduce) { .circle,.bikecard,.toggle button,.toggle button::after,.progress>div { transition:none; } .b3d canvas { transition:none; } .spin,.float-cta,.overlay,.sheet,.confirm,.toast,.screen-in { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .circle,.bikecard,.toggle button,.toggle button::after,.progress>div { transition:none; } .b3d canvas { transition:none; } .spin,.float-cta,.overlay,.sheet,.confirm,.toast,.screen-in,.lr { animation:none; } }
 `,
     Ue = () => crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   async function Su(a, e) {
@@ -13336,7 +13393,9 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
       await window.storage.delete(a);
     } catch {}
   }
-  var ae = () => new Date().toISOString().slice(0, 10),
+  // today where the phone is, not in UTC
+  var dayOf = (a) => new Date(a - a.getTimezoneOffset() * 6e4).toISOString().slice(0, 10),
+    ae = () => dayOf(new Date()),
     Da = (a, e = 0) =>
       (a / 1e3).toLocaleString("en-US", { minimumFractionDigits: e, maximumFractionDigits: e }),
     Sl = (a) =>
@@ -14271,6 +14330,319 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
             onClick: l,
             children: [(0, d.jsx)(vt, {}), " Delete"],
           }),
+      ],
+    });
+  }
+  /* ---- New ride: a dial for the distance and what it does to the parts ---- */
+  var DIAL_MAX = 300, // km on the dial, a longer ride can be typed
+    DIAL_STEP = 11.6; // px for one km, same as --step in .lr
+  var toKm = (a) => {
+    let e = Number(String(a).replace(",", "."));
+    return a !== "" && e > 0 ? e : 0;
+  };
+  function rideDay(a) {
+    let e = new Date(a + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" }),
+      t = new Date();
+    if (a === dayOf(t)) return "Today, " + e;
+    t.setDate(t.getDate() - 1);
+    return (a === dayOf(t) ? "Yesterday, " : "") + e;
+  }
+  function LogRide({ bikes: a, rides: e, parts: t, installs: l, defaultBikeId: u, onSave: o, onClose: i }) {
+    let list = a.filter((n) => !n.retired),
+      lastKm = (id) => {
+        let n = Go(e, id).sort((x, y) => y.date.localeCompare(x.date))[0];
+        return n ? String(Math.min(DIAL_MAX, Math.max(1, Math.round(n.distance / 1e3)))) : "30";
+      },
+      [bikeId, setBike] = (0, O.useState)(list.some((n) => n.id === u) ? u : list[0]?.id),
+      [km, setKm] = (0, O.useState)(() => lastKm(bikeId)),
+      [date, setDate] = (0, O.useState)(ae()),
+      [more, setMore] = (0, O.useState)(!1),
+      [name, setName] = (0, O.useState)(""),
+      [mins, setMins] = (0, O.useState)(""),
+      [up, setUp] = (0, O.useState)(""),
+      [odo, setOdo] = (0, O.useState)(""),
+      dial = (0, O.useRef)(null),
+      byHand = (0, O.useRef)(!1), // the dial moves the number only while a finger moves the dial
+      bike = list.find((n) => n.id === bikeId),
+      total = bike ? Ho(bike, e) : 0,
+      m = Math.round(toKm(km) * 1e3),
+      wear = t
+        .filter((n) => {
+          // the parts that were on this bike on the day of the ride
+          let x = l.some(
+            (y) =>
+              y.part_id === n.id &&
+              y.bike_id === bikeId &&
+              y.from_date <= date &&
+              (!y.to_date || date < y.to_date),
+          );
+          return x && !n.retired && n.interval_m;
+        })
+        .map((n) => {
+          let x = Au(n, l, e);
+          return { part: n, now: x, next: x + m, state: Sn(x + m, n.interval_m) };
+        })
+        .sort((x, y) => y.next / y.part.interval_m - x.next / x.part.interval_m)
+        .slice(0, 3),
+      place = (n, x) =>
+        dial.current?.scrollTo({ left: Math.min(DIAL_MAX, Math.round(toKm(n))) * DIAL_STEP, behavior: x || "auto" }),
+      put = (n) => {
+        ((byHand.current = !1), setKm(n), place(n));
+      },
+      hand = () => {
+        byHand.current = !0;
+      };
+    ((0, O.useLayoutEffect)(() => void place(km), []),
+      (0, O.useEffect)(() => {
+        // the top of the phone turns yellow with the screen
+        let n = document.querySelector('meta[name="theme-color"]'),
+          x = document.body.style.background,
+          y = n?.getAttribute("content");
+        ((document.body.style.background = "#EFFF3B"), n?.setAttribute("content", "#EFFF3B"));
+        return () => {
+          ((document.body.style.background = x), n?.setAttribute("content", y));
+        };
+      }, []));
+    return (0, d.jsxs)("div", {
+      className: "lr",
+      role: "dialog",
+      "aria-label": "Log a ride",
+      children: [
+        (0, d.jsxs)("div", {
+          className: "lr__top",
+          children: [
+            (0, d.jsxs)("div", {
+              className: "lr__bar",
+              children: [
+                (0, d.jsx)("button", {
+                  className: "circle circle--light",
+                  "aria-label": "Close",
+                  onClick: i,
+                  children: (0, d.jsx)(Eo, {}),
+                }),
+                (0, d.jsxs)("label", {
+                  className: "lr__bike",
+                  children: [
+                    (0, d.jsx)("span", { children: bike ? bike.name : "No bike" }),
+                    (0, d.jsx)("svg", {
+                      viewBox: "0 0 16 16",
+                      fill: "none",
+                      stroke: "currentColor",
+                      strokeWidth: "1.4",
+                      strokeLinecap: "round",
+                      strokeLinejoin: "round",
+                      "aria-hidden": "true",
+                      children: (0, d.jsx)("path", { d: "M4.5 5.5 8 2l3.5 3.5M4.5 10.5 8 14l3.5-3.5" }),
+                    }),
+                    (0, d.jsx)("select", {
+                      "aria-label": "Bike",
+                      value: bikeId,
+                      onChange: (n) => {
+                        (setBike(n.target.value), setOdo(""), put(lastKm(n.target.value)));
+                      },
+                      children: list.map((n) =>
+                        (0, d.jsxs)(
+                          "option",
+                          { value: n.id, children: [n.name, " ", n.model, n.trainer ? " (trainer)" : ""] },
+                          n.id,
+                        ),
+                      ),
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            (0, d.jsxs)("h1", { children: ["Log a ", (0, d.jsx)("b", { children: "ride" })] }),
+            (0, d.jsxs)("label", {
+              className: "lr__date",
+              children: [
+                rideDay(date),
+                (0, d.jsx)("input", {
+                  type: "date",
+                  "aria-label": "Date",
+                  value: date,
+                  max: ae(),
+                  onClick: (n) => {
+                    try {
+                      n.target.showPicker();
+                    } catch {}
+                  },
+                  onChange: (n) => n.target.value && setDate(n.target.value),
+                }),
+              ],
+            }),
+            (0, d.jsxs)("label", {
+              className: `lr__km lr__km--${Math.min(5, km.length)}`,
+              children: [
+                (0, d.jsxs)("span", {
+                  className: "lr__num",
+                  children: [
+                    (0, d.jsx)("span", { "aria-hidden": "true", children: km || "0" }),
+                    (0, d.jsx)("input", {
+                      type: "text",
+                      inputMode: "decimal",
+                      "aria-label": "Distance in kilometers",
+                      autoComplete: "off",
+                      value: km,
+                      placeholder: "0",
+                      onFocus: (n) => n.target.select(),
+                      onKeyDown: (n) => n.key === "Enter" && n.target.blur(),
+                      onChange: (n) => {
+                        let x = n.target.value;
+                        /^\d{0,4}([.,]\d?)?$/.test(x) && (setOdo(""), put(x));
+                      },
+                    }),
+                  ],
+                }),
+                (0, d.jsx)("small", { children: "km" }),
+              ],
+            }),
+            (0, d.jsxs)("div", {
+              className: "lr__dial",
+              "aria-hidden": "true",
+              children: [
+                (0, d.jsx)("div", {
+                  className: "lr__scroll",
+                  ref: dial,
+                  tabIndex: -1,
+                  onPointerDown: hand,
+                  onTouchStart: hand,
+                  onWheel: hand,
+                  onScroll: (n) => {
+                    if (!byHand.current) return;
+                    let x = String(Math.max(0, Math.min(DIAL_MAX, Math.round(n.currentTarget.scrollLeft / DIAL_STEP))));
+                    x !== km && (setKm(x), setOdo(""));
+                  },
+                  children: (0, d.jsx)("div", { className: "lr__ticks" }),
+                }),
+                (0, d.jsx)("i", {}),
+              ],
+            }),
+          ],
+        }),
+        (0, d.jsxs)("div", {
+          className: "lr__panel sheet--dark",
+          children: [
+            (0, d.jsxs)("div", {
+              className: "lr__head",
+              children: [
+                (0, d.jsx)("h2", { children: more ? "Details" : "What this ride adds" }),
+                (0, d.jsx)("button", {
+                  onClick: () => setMore(!more),
+                  children: more ? "Done" : name || mins || up ? "Edit details" : "Add details",
+                }),
+              ],
+            }),
+            more
+              ? (0, d.jsxs)("div", {
+                  className: "lr__more",
+                  children: [
+                    (0, d.jsx)(fa, {
+                      label: "Name",
+                      children: (0, d.jsx)("input", {
+                        value: name,
+                        onChange: (n) => setName(n.target.value),
+                        placeholder: "Sunday loop",
+                      }),
+                    }),
+                    (0, d.jsxs)("div", {
+                      className: "field__row",
+                      children: [
+                        (0, d.jsx)(fa, {
+                          label: "Duration (min)",
+                          children: (0, d.jsx)("input", {
+                            type: "number",
+                            inputMode: "numeric",
+                            min: "0",
+                            value: mins,
+                            onChange: (n) => setMins(n.target.value),
+                            placeholder: "120",
+                          }),
+                        }),
+                        (0, d.jsx)(fa, {
+                          label: "Elevation (m)",
+                          children: (0, d.jsx)("input", {
+                            type: "number",
+                            inputMode: "numeric",
+                            min: "0",
+                            value: up,
+                            onChange: (n) => setUp(n.target.value),
+                            placeholder: "450",
+                          }),
+                        }),
+                      ],
+                    }),
+                    (0, d.jsx)(fa, {
+                      label: "Or the odometer now (km)",
+                      hint: `So far ${Da(total)} km. The difference becomes this ride.`,
+                      children: (0, d.jsx)("input", {
+                        type: "number",
+                        inputMode: "decimal",
+                        min: "0",
+                        value: odo,
+                        onChange: (n) => {
+                          let x = Math.round((Number(n.target.value) * 1e3 - total) / 100) / 10;
+                          (setOdo(n.target.value), put(n.target.value && x > 0 ? String(x) : ""));
+                        },
+                        placeholder: Da(total),
+                      }),
+                    }),
+                  ],
+                })
+              : wear.length
+                ? wear.map((n) =>
+                    (0, d.jsxs)(
+                      "div",
+                      {
+                        className: `lr__part lr__part--${n.state}`,
+                        children: [
+                          (0, d.jsx)("span", {
+                            className: "circle",
+                            "aria-hidden": "true",
+                            children: (0, d.jsx)(Iu, { type: n.part.type }),
+                          }),
+                          (0, d.jsxs)("div", {
+                            children: [
+                              (0, d.jsxs)("p", {
+                                children: [
+                                  (0, d.jsx)("span", { children: n.part.name }),
+                                  (0, d.jsx)("s", { children: Da(n.now) }),
+                                  (0, d.jsxs)("b", { children: [Da(n.next), " km"] }),
+                                ],
+                              }),
+                              (0, d.jsx)("div", {
+                                className: "lr__track",
+                                children: (0, d.jsx)("i", {
+                                  style: { width: `${Math.min(100, (n.next / n.part.interval_m) * 100)}%` },
+                                }),
+                              }),
+                            ],
+                          }),
+                        ],
+                      },
+                      n.part.id,
+                    ),
+                  )
+                : (0, d.jsx)("p", {
+                    className: "lr__none",
+                    children: "No part with a service interval was on this bike that day.",
+                  }),
+            (0, d.jsx)("button", {
+              className: "btn btn--accent lr__save",
+              disabled: !bike || !m,
+              onClick: () =>
+                o({
+                  bike_id: bikeId,
+                  date,
+                  distance: m,
+                  name: name.trim() || null,
+                  moving_time: mins !== "" ? Math.round(Number(mins) * 60) : null,
+                  elevation: up !== "" ? Math.round(Number(up)) : null,
+                }),
+              children: "Save ride",
+            }),
+          ],
+        }),
       ],
     });
   }
@@ -17601,6 +17973,18 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
               }),
             }),
           M?.type === "ride" &&
+            !M.ride &&
+            (0, d.jsx)(LogRide, {
+              bikes: t,
+              rides: u,
+              parts: i,
+              installs: r,
+              defaultBikeId: M.bikeId,
+              onSave: (y) => Q(y),
+              onClose: () => s(null),
+            }),
+          M?.type === "ride" &&
+            M.ride &&
             (0, d.jsx)(Ye, {
               title: M.ride ? "Edit ride" : "Log ride",
               onClose: () => s(null),
