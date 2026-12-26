@@ -17957,7 +17957,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
               active: I.screen,
               onGarage: () => q({ screen: "garage" }),
               onStorage: () => q({ screen: "storage" }),
-              onLogRide: () => s({ type: "ride", bikeId: R?.id }),
+              onLogRide: () => s({ type: "ride", bikeId: I.bikeId || R?.id }),
               onStats: () => q({ screen: "stats" }),
               onSettings: () => s({ type: "settings" }),
             }),
@@ -17986,7 +17986,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
           M?.type === "ride" &&
             M.ride &&
             (0, d.jsx)(Ye, {
-              title: M.ride ? "Edit ride" : "Log ride",
+              title: "Edit ride",
               onClose: () => s(null),
               children: (0, d.jsx)(ym, {
                 bikes: t,
