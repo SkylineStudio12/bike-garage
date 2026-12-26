@@ -22,6 +22,13 @@ const LOOK = {
 // The gravel bike has an orange band on the down tube, the city bike a silver frame.
 const STRIPE = { cross: '#f9702a' }, FRAME = { city: '#bcbec0' };
 
+// The side a part is best seen from. The brakes sit on the left of the bike, the drivetrain on the right.
+const LEFT = Math.PI - 0.55;
+const SIDE = {
+  pads: LEFT, rotor: LEFT, caliper: LEFT, bar: -0.75, grips: -0.6, shifter: -0.75, lever: -0.75, stem: 0.7,
+  headset: 0.5, fork: -0.5, hanger: 0.6, rd: 0.45, fd: 0.35, saddle: 0.6, seatpost: 0.5, hub: 0.7, axle: 0.7,
+};
+
 let gl; // one renderer for the whole app: phones allow only a few
 const models = new Map();
 
@@ -120,14 +127,15 @@ function load(kind, base) {
 /**
  * show({ el, kind, base, wear, pins, onPick, alive }) puts the bike in `el`.
  * wear: { partName: 'over' | 'near' }, pins: [{ id, part, state, label }]
- * Returns { set({ wear, pins }), stop() }.
+ * Returns { set({ wear, pins }), focus(el, parts), home(), stop() }: focus moves the bike into another
+ * element and flies to the first of the parts, home brings it back.
  */
 export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], onPick, alive: wanted = () => true }) {
   const { root, parts } = await load(kind, base);
   if (!wanted()) return null; // the page is gone already, the model may be in use elsewhere
   const { r, env } = renderer();
   const canvas = r.domElement;
-  const scene = new Scene(), pivot = new Group(), camera = new PerspectiveCamera(17, 1, 1, 20);
+  const scene = new Scene(), pivot = new Group(), camera = new PerspectiveCamera(17, 1, 0.1, 20);
   scene.environment = env;
   const key = new DirectionalLight('#fff', 1.2);
   key.position.set(-1, 4, 3);
@@ -135,6 +143,9 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
   const box = new Box3().setFromObject(root), mid = 0.09;
   root.position.x = -mid;
   pivot.add(root);
+  pivot.updateMatrixWorld(true);
+  const boxes = {}; // where every part is, with the bike seen from the side
+  parts.forEach((m) => (boxes[m.userData.part] ||= new Box3()).expandByObject(m));
 
   const layer = document.createElement('div');
   layer.className = 'b3d__pins';
@@ -145,25 +156,27 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
 
   const tint = {};
   const mat = (state) => (tint[state] ||= new MeshStandardMaterial({
-    color: new Color(state === 'over' ? DUE : SOON).multiplyScalar(0.62), emissive: state === 'over' ? DUE : SOON,
-    emissiveIntensity: 0.45, roughness: 0.6, envMapIntensity: 0.35, toneMapped: false,
+    color: new Color(state === 'over' ? DUE : SOON).multiplyScalar(0.85), emissive: state === 'over' ? DUE : SOON,
+    emissiveIntensity: 0.28, roughness: 0.6, envMapIntensity: 0.5, toneMapped: false, vertexColors: true,
   }));
+  // up close only the chosen part keeps its colour, and the caliper lets the pads inside show
+  let only = [];
+  const glass = new MeshStandardMaterial({ color: '#2b2c2f', roughness: 0.4, transparent: true, opacity: 0.28, depthWrite: false });
   const paint = () => parts.forEach((m) => {
-    const s = wear[m.userData.part];
-    m.material = s ? mat(s) : m.userData.plain;
+    const { part, plain } = m.userData, s = wear[part];
+    m.material = s && (!only.length || only.includes(part)) ? mat(s)
+      : only.some((o) => o.replace('pads', 'caliper') === part && o !== part) ? glass : plain;
   });
   const anchor = (part) => {
-    const b = new Box3();
-    parts.forEach((m) => m.userData.part === part && b.expandByObject(m));
-    if (b.isEmpty()) return null;
+    const b = boxes[part];
+    if (!b) return null;
     const c = b.getCenter(new Vector3());
     if (part === 'chain') c.y = b.min.y + (b.max.y - b.min.y) * 0.08; // on the lower run, not in the empty middle
     if (/^(tyre|rim)/.test(part)) c.y = b.max.y - 0.012;
-    return pivot.worldToLocal(c);
+    return c;
   };
   const drawPins = () => {
     layer.textContent = '';
-    pivot.updateMatrixWorld(true);
     dots = pins.flatMap((p) => {
       const at = anchor(p.part);
       if (!at) return [];
@@ -176,32 +189,53 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
     });
   };
 
+  // what the camera looks at: a point on the bike, the width and height to show, how far it looks down
+  const whole = () => ({ at: new Vector3(0, (box.max.y - 0.02) / 2, 0), w: 1.9, h: 1.12, tilt: 0.02 });
+  const now = whole();
+  let goal = whole(), home = true, place = el;
+  const turn = (a) => { to = a + Math.round((to - a) / (2 * Math.PI)) * 2 * Math.PI; };
+  const aim = () => {
+    const half = Math.tan((camera.fov * Math.PI) / 360);
+    const d = Math.max(now.w / (2 * half * camera.aspect), now.h / (2 * half));
+    v.copy(now.at).applyAxisAngle(camera.up, yaw);
+    camera.position.set(v.x, v.y + now.tilt * d, v.z + d);
+    camera.lookAt(v);
+  };
+
+  const v = new Vector3();
   const size = () => {
-    W = el.clientWidth;
-    H = el.clientHeight;
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
     if (!W || !H) return;
     r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     r.setSize(W, H, false);
     camera.aspect = W / H;
-    const half = Math.tan((camera.fov * Math.PI) / 360);
-    const d = Math.max(1.9 / (2 * half * camera.aspect), 1.12 / (2 * half));
-    camera.position.set(0, 0.62, d);
-    camera.lookAt(0, (box.max.y - 0.02) / 2, 0);
     camera.updateProjectionMatrix();
     ask();
   };
-  const v = new Vector3();
   let last = 0;
   const frame = (t) => {
     queued = 0;
     if (!alive) return;
     const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016);
-    yaw += (to - yaw) * (1 - Math.exp(-dt * 7));
-    const moving = Math.abs(to - yaw) > 0.0005;
-    if (!moving) yaw = to;
+    const k = calm ? 1 : 1 - Math.exp(-dt * 7), slow = calm ? 1 : 1 - Math.exp(-dt * 5);
+    yaw += (to - yaw) * k;
+    now.at.lerp(goal.at, slow);
+    now.w *= (goal.w / now.w) ** slow;
+    now.h *= (goal.h / now.h) ** slow;
+    now.tilt += (goal.tilt - now.tilt) * slow;
+    const moving = Math.abs(to - yaw) > 0.0005 || now.at.distanceTo(goal.at) > 0.0003 || Math.abs(now.w / goal.w - 1) > 0.001;
+    if (!moving) {
+      yaw = to;
+      now.at.copy(goal.at);
+      Object.assign(now, { w: goal.w, h: goal.h, tilt: goal.tilt });
+    }
     last = moving ? t : 0;
     pivot.rotation.y = yaw;
+    pivot.updateMatrixWorld();
+    aim();
     r.render(scene, camera);
+    if (!home) return moving && ask();
     dots.forEach(({ b, at }) => {
       v.copy(at).applyMatrix4(pivot.matrixWorld).project(camera);
       b.style.transform = `translate(${((v.x + 1) / 2) * W}px, ${((1 - v.y) / 2) * H}px)`;
@@ -249,7 +283,43 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
   drawPins();
   size();
 
+  const move3d = (next) => {
+    watch.unobserve(place);
+    place = next;
+    place.append(canvas, layer);
+    watch.observe(place);
+    size();
+  };
+
   return {
+    focus(next, on) {
+      const [part] = on, b = boxes[part];
+      if (!b) return;
+      only = on;
+      paint();
+      home = false;
+      layer.hidden = true;
+      turn(SIDE[part.replace(/_[fr]$/, '')] ?? 0.32);
+      const s = b.getSize(new Vector3()), c = Math.abs(Math.cos(to)), n = Math.abs(Math.sin(to));
+      goal = {
+        at: b.getCenter(new Vector3()),
+        w: Math.min(1.9, Math.max(0.34, (s.x * c + s.z * n) * 1.45)),
+        h: Math.min(1.12, Math.max(0.3, s.y * 1.45)),
+        tilt: 0.12,
+      };
+      if (next !== place) move3d(next);
+      ask();
+    },
+    home() {
+      if (home || !alive) return;
+      home = true;
+      only = [];
+      paint();
+      layer.hidden = false;
+      goal = whole();
+      turn(0.32);
+      move3d(el);
+    },
     set(next) {
       ({ wear, pins } = next);
       paint();
@@ -261,7 +331,7 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
       cancelAnimationFrame(queued);
       watch.disconnect();
       Object.entries(on).forEach(([k, f]) => canvas.removeEventListener(k, f));
-      Object.values(tint).forEach((m) => m.dispose());
+      [glass, ...Object.values(tint)].forEach((m) => m.dispose());
       parts.forEach((m) => { m.material = m.userData.plain; });
       pivot.remove(root);
       canvas.remove();

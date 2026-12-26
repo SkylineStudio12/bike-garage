@@ -12931,6 +12931,14 @@ body { background:var(--paper); font-family:var(--font-body); }
 .b3d--on canvas { opacity:1; }
 .b3d:not(.b3d--on)::after { content:''; position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px;
   border-radius:50%; border:2px solid rgba(15,17,15,.14); border-top-color:var(--ink); animation:spin 1s linear infinite; }
+.overlay--3d { flex-direction:column; align-items:center; justify-content:flex-start; background:var(--paper); }
+.overlay--3d .sheet { flex:1; min-height:0; max-height:none; position:relative; margin-top:-24px;
+  box-shadow:0 -8px 24px rgba(15,17,15,.1); }
+.b3d--part { position:relative; inset:auto; flex:none; width:100%; max-width:430px;
+  height:calc(clamp(220px, 42vh, 400px) + env(safe-area-inset-top));
+  background:linear-gradient(180deg, #FFFFFF 0%, #E4E7E1 70%, #D3D7CF 100%); }
+.b3d--part canvas { top:env(safe-area-inset-top); height:calc(100% - 24px - env(safe-area-inset-top)); }
+.b3d__pins[hidden] { display:none; }
 .b3d__pins { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .b3d__pin { position:absolute; left:-22px; top:-22px; width:44px; height:44px; padding:0; border:none;
   background:none; cursor:pointer; pointer-events:auto; }
@@ -14005,12 +14013,14 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
           );
       }, [l, a, e]));
   }
-  function Ye({ title: a, onClose: e, children: t, dark: l }) {
+  function Ye({ title: a, onClose: e, children: t, dark: l, top: stage }) {
     let [u, o] = (0, O.useState)(null);
-    return (0, d.jsx)("div", {
-      className: "overlay",
+    return (0, d.jsxs)("div", {
+      className: `overlay${stage ? " overlay--3d" : ""}`,
       onClick: (i) => i.target === i.currentTarget && e(),
-      children: (0, d.jsxs)("div", {
+      children: [
+        stage,
+        (0, d.jsxs)("div", {
         className: `sheet${l ? " sheet--dark" : ""}`,
         role: "dialog",
         "aria-label": a,
@@ -14036,7 +14046,8 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
           }),
           (0, d.jsx)(R0.Provider, { value: o, children: t }),
         ],
-      }),
+      }, "sheet"),
+      ],
     });
   }
   function fa({ label: a, hint: e, children: t }) {
@@ -16340,6 +16351,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
     });
   }
   /* ---- 3D bike (src/bike3d.js draws it, this part knows the wear) ---- */
+  var live3d = null; // the 3D bike on screen now: { view, bikeId }
   var hero3d = !0; // 3D or photo on top of the bike page, the last choice is kept
   Su("hero3d", !0).then((a) => (hero3d = a));
   var BIKE_3D = { road: "road", gravel: "cross", mtb: "mountain", other: "city" },
@@ -16360,12 +16372,22 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
     let n = (part.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
       front = /\b(front|fata)\b/i.test(n),
       rear = /\b(rear|back|spate)\b/i.test(n),
-      ends = front === rear ? ["r", "f"] : front ? ["f"] : ["r"];
+      both = /brake|rotor/.test(part.type) ? ["f", "r"] : ["r", "f"], // the front brake is easier to see
+      ends = front === rear ? both : front ? ["f"] : ["r"];
     return (PART_3D[bn[part.type] || part.type] || []).flatMap((g) =>
       g.endsWith("_") ? ends.map((k) => g + k) : [g],
     );
   }
-  function Bike3D({ kind, parts: a, installs: e, rides: t, onPick: l, onFail: u }) {
+  // the top of a part's sheet: the same 3D bike, flown to that part
+  function Part3D({ part: a }) {
+    let e = (0, O.useRef)(null);
+    ((0, O.useLayoutEffect)(() => {
+      live3d?.view.focus(e.current, parts3d(a));
+    }, [a.id, a.type, a.name]),
+      (0, O.useLayoutEffect)(() => () => live3d?.view.home(), []));
+    return (0, d.jsx)("div", { ref: e, className: "b3d b3d--on b3d--part" });
+  }
+  function Bike3D({ bikeId, kind, parts: a, installs: e, rides: t, onPick: l, onFail: u }) {
     let o = (0, O.useRef)(null),
       i = (0, O.useRef)(null),
       f = (0, O.useRef)(null),
@@ -16417,13 +16439,13 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
         .then((v) => {
           if (!v) return;
           if (off) return v.stop();
-          ((i.current = v), v.set(f.current.look), c(!0));
+          ((i.current = v), (live3d = { view: v, bikeId }), v.set(f.current.look), c(!0));
         })
         .catch((x) => {
           (console.error("3D bike failed", x), off || f.current.fail());
         });
       return () => {
-        ((off = !0), i.current?.stop(), (i.current = null));
+        ((off = !0), i.current && (live3d = null), i.current?.stop(), (i.current = null));
       };
     }, [kind]);
     (0, O.useEffect)(() => {
@@ -16517,6 +16539,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
               }),
             show3d
               ? (0, d.jsx)(Bike3D, {
+                  bikeId: a.id,
                   kind: kind3d,
                   parts: q,
                   installs: l,
@@ -17609,6 +17632,10 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
               return (0, d.jsx)(Ye, {
                 title: y.name,
                 onClose: () => s(null),
+                top:
+                  live3d && jt(r, y.id) === live3d.bikeId && parts3d(y).length > 0
+                    ? (0, d.jsx)(Part3D, { part: y }, "3d")
+                    : null,
                 children: (0, d.jsx)(Cm, {
                   part: y,
                   bikes: t,
