@@ -4,13 +4,13 @@
 // with the ambient occlusion baked into the vertex colours.
 import {
   AmbientLight, Box3, Color, DirectionalLight, Group, Matrix4, Mesh,
-  MeshBasicMaterial, MeshStandardMaterial, LinearToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
+  MeshBasicMaterial, MeshStandardMaterial, LinearToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight,
   Raycaster, Scene, SphereGeometry, BackSide, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
-const DUE = '#E5654E', SOON = '#EFFF3B';
+const DUE = '#E5654E', SOON = '#EFFF3B', OK = '#D9DBD6';
 // colour, roughness, metalness
 const LOOK = {
   frame: ['#26282b', 0.24, 0.45], gloss: ['#222326', 0.2, 0.4], blk: ['#2b2c2f', 0.46, 0],
@@ -29,12 +29,15 @@ const SIDE = {
   headset: 0.5, fork: -0.5, hanger: 0.6, rd: 0.45, fd: 0.35, saddle: 0.6, seatpost: 0.5, hub: 0.7, axle: 0.7,
 };
 
+// The chain runs along the whole drivetrain, so its picture is the cassette end, from behind.
+const SHOT = { chain: { x: 0.085, y: 0.13, w: 0.24, h: 0.27, yaw: 0.5, tilt: 0.1 } };
+
 let gl; // one renderer for the whole app: phones allow only a few
 const models = new Map();
 
-function studio(renderer) {
+function studio(renderer, fill) {
   const s = new Scene();
-  s.add(new Mesh(new SphereGeometry(10, 24, 12), new MeshBasicMaterial({ color: '#63665f', side: BackSide })));
+  s.add(new Mesh(new SphereGeometry(10, 24, 12), new MeshBasicMaterial({ color: fill, side: BackSide })));
   const box = (w, h, at, k) => {
     const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(k, k, k) }));
     m.position.set(...at);
@@ -57,7 +60,7 @@ function renderer() {
   const r = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   r.toneMapping = LinearToneMapping;
   r.toneMappingExposure = 0.9;
-  gl = { r, env: studio(r) };
+  gl = { r, env: studio(r, '#63665f'), night: studio(r, '#0b0c0b') };
   return gl;
 }
 
@@ -113,6 +116,7 @@ function load(kind, base) {
         new PlaneGeometry(2.6, 1.3),
         new MeshBasicMaterial({ alphaMap: shadow, color: '#0F110F', transparent: true, depthWrite: false }),
       );
+      floor.name = 'floor';
       floor.rotation.x = -Math.PI / 2;
       floor.position.x = 0.09;
       root.add(floor);
@@ -133,7 +137,7 @@ function load(kind, base) {
 export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], onPick, alive: wanted = () => true }) {
   const { root, parts } = await load(kind, base);
   if (!wanted()) return null; // the page is gone already, the model may be in use elsewhere
-  const { r, env } = renderer();
+  const { r, env, night } = renderer();
   const canvas = r.domElement;
   const scene = new Scene(), pivot = new Group(), camera = new PerspectiveCamera(17, 1, 0.1, 20);
   scene.environment = env;
@@ -155,16 +159,20 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
   let yaw = calm ? 0.32 : 1.15, to = 0.32, alive = true, queued = 0, dots = [], W = 0, H = 0;
 
   const tint = {};
+  const paintOf = { over: DUE, near: SOON, ok: OK };
   const mat = (state) => (tint[state] ||= new MeshStandardMaterial({
-    color: new Color(state === 'over' ? DUE : SOON).multiplyScalar(0.85), emissive: state === 'over' ? DUE : SOON,
-    emissiveIntensity: 0.28, roughness: 0.6, envMapIntensity: 0.5, toneMapped: false, vertexColors: true,
+    color: new Color(paintOf[state]).multiplyScalar(0.85), emissive: paintOf[state],
+    emissiveIntensity: state === 'ok' ? 0.06 : 0.28, roughness: 0.6, envMapIntensity: 0.5, toneMapped: false, vertexColors: true,
   }));
   // up close only the chosen part keeps its colour, and the caliper lets the pads inside show
   let only = [];
+  let mood = 'ok'; // how worn that part is
+  const glow = new PointLight('#fff', 0, 0.5, 1.6); // a worn part lights up what is around it
+  pivot.add(glow);
   const glass = new MeshStandardMaterial({ color: '#2b2c2f', roughness: 0.4, transparent: true, opacity: 0.28, depthWrite: false });
   const paint = () => parts.forEach((m) => {
-    const { part, plain } = m.userData, s = wear[part];
-    m.material = s && (!only.length || only.includes(part)) ? mat(s)
+    const { part, plain } = m.userData, s = only.length ? only.includes(part) && mood : wear[part];
+    m.material = s ? mat(s)
       : only.some((o) => o.replace('pads', 'caliper') === part && o !== part) ? glass : plain;
   });
   const anchor = (part) => {
@@ -299,6 +307,16 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
   drawPins();
   size();
 
+  // up close the bike floats on a dark page: more light, no floor
+  const floor = root.children.find((c) => c.name === 'floor');
+  const dim = (dark) => {
+    r.toneMappingExposure = dark ? 1 : 0.9;
+    scene.environment = dark ? night : env;
+    key.intensity = dark ? 0.7 : 1.2;
+    floor.visible = !dark;
+    if (!dark) glow.intensity = 0;
+  };
+  dim(false);
   const move3d = (next) => {
     watch.unobserve(place);
     place = next;
@@ -308,12 +326,14 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
   };
 
   return {
-    focus(next, on) {
+    focus(next, on, state = 'ok') {
       const [part] = on, b = boxes[part];
       if (!b) return;
       only = on;
+      mood = state;
       paint();
       home = false;
+      dim(true);
       layer.hidden = true;
       turn(SIDE[part.replace(/_[fr]$/, '')] ?? 0.32);
       const s = b.getSize(new Vector3()), c = Math.abs(Math.cos(to)), n = Math.abs(Math.sin(to));
@@ -323,6 +343,14 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
         h: Math.min(1.12, Math.max(0.3, s.y * 1.45)),
         tilt: 0.12,
       };
+      const shot = SHOT[part];
+      if (shot) {
+        turn(shot.yaw);
+        goal = { at: new Vector3(b.min.x + shot.x, b.min.y + shot.y, (b.min.z + b.max.z) / 2), w: shot.w, h: shot.h, tilt: shot.tilt };
+      }
+      glow.color.set(paintOf[state]);
+      glow.intensity = state === 'ok' ? 0 : 0.3;
+      glow.position.copy(goal.at);
       if (next !== place) move3d(next);
       ask();
     },
@@ -331,6 +359,7 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
       home = true;
       only = [];
       paint();
+      dim(false);
       layer.hidden = false;
       goal = whole();
       turn(0.32);
@@ -349,6 +378,7 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
       Object.entries(on).forEach(([k, f]) => canvas.removeEventListener(k, f));
       [glass, ...Object.values(tint)].forEach((m) => m.dispose());
       parts.forEach((m) => { m.material = m.userData.plain; });
+      dim(false);
       pivot.remove(root);
       canvas.remove();
       layer.remove();

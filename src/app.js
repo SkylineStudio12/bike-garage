@@ -12665,7 +12665,13 @@ Error generating stack: ` +
         },
       ],
     ],
-    Nbell = W("bell", bellPaths);
+    Nbell = W("bell", bellPaths),
+    BellOff = W("bell-off", [
+      ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
+      ["path", { d: "M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742", key: "178tsu" }],
+      ["path", { d: "m2 2 20 20", key: "1ooewy" }],
+      ["path", { d: "M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05", key: "1hqiys" }],
+    ]);
   var Up = [
       ["path", { d: "M5 12h14", key: "1ays0h" }],
       ["path", { d: "m12 5 7 7-7 7", key: "xquz4c" }],
@@ -12979,6 +12985,44 @@ body { background:var(--paper); font-family:var(--font-body); }
 .lr .lr__save:disabled { opacity:1; background:#3a3d2a; color:rgba(255,255,255,.45); }
 @media (max-height:800px) { .lr__part { padding:9px 0; } .lr .lr__panel { padding-top:18px; } }
 
+/* part page */
+.pp { --c:#fff; position:fixed; inset:0; z-index:50; overflow-y:auto; overscroll-behavior:contain; background:#0F1110; color:#fff; animation:fade-in .18s ease; }
+.pp--near { --c:var(--accent); } .pp--over { --c:#EF6A50; }
+.pp__first, .pp__more, .pp__cta { width:100%; max-width:430px; margin:0 auto; }
+.pp__first { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
+  padding:max(20px, calc(env(safe-area-inset-top) + 8px)) 20px calc(104px + env(safe-area-inset-bottom)); }
+.pp__bar { display:flex; align-items:center; justify-content:space-between; margin:0 -4px; }
+.pp .circle:not(.circle--dark), .pp__bell { background:#2A2D2B; color:#fff; }
+.pp__pill { display:inline-flex; align-items:center; height:38px; padding:0 18px; border-radius:19px; font-size:14px; background:#2A2D2B; }
+.pp--over .pp__pill { background:#EF6A50; color:#fff; } .pp--near .pp__pill { background:var(--accent); color:var(--ink); }
+.pp h1 { font-family:var(--font-display); font-size:42px; font-weight:300; letter-spacing:-.04em; line-height:1.08; margin-top:clamp(12px, 2.6vh, 22px); overflow-wrap:anywhere; }
+.pp__about { margin-top:6px; font-size:15px; color:#A5AAA5; position:relative; z-index:1; pointer-events:none; }
+.pp .b3d--part, .pp__icon { flex:1 1 0; min-height:230px; margin:-6px -20px -52px; }
+.pp__icon { display:grid; place-items:center; padding-bottom:40px; color:rgba(255,255,255,.8); }
+.pp__icon .picon, .pp__icon svg { width:132px; height:132px; }
+.pp__num { position:relative; z-index:1; pointer-events:none; font-family:var(--font-display); font-size:min(88px, 22vw); font-weight:500; letter-spacing:-.045em; line-height:1;
+  color:var(--c); font-variant-numeric:normal; margin-left:-3px; }
+.pp__num small { font-size:22px; font-weight:400; letter-spacing:0; color:#A5AAA5; margin-left:5px; }
+.pp__track { height:18px; border-radius:6px; background:#2A2D2B; overflow:hidden; margin-top:20px; }
+.pp__track i { display:block; height:100%; border-radius:6px; background:repeating-linear-gradient(115deg, var(--c) 0 6px, transparent 6px 11px); }
+.pp__scale { display:flex; justify-content:space-between; margin-top:10px; font-size:14px; color:#A5AAA5; }
+.pp__scale b { font-weight:400; color:#fff; }
+.pp__down { align-self:center; display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:clamp(4px, 1.6vh, 16px); padding:0 14px; border:none; background:none; color:#A5AAA5; font:inherit; font-size:14px; cursor:pointer; }
+.pp__down svg { width:15px; height:15px; }
+.pp__more { margin-top:-72px; padding:calc(20px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom)); }
+.pp .flat { background:#1F2220; } .pp .flat__row + .flat__row { border-color:rgba(255,255,255,.1); }
+.pp .flat__label, .pp .flat__chev, .pp .action, .pp .field__hint { color:#A5AAA5; }
+.pp .note-block { background:#1F2220; border-color:transparent; }
+.pp .action { font-size:12px; } .pp .circle.circle--warnbg { background:rgba(239,106,80,.2); color:#FF8A72; }
+.pp__cta { position:fixed; left:0; right:0; bottom:0; z-index:2; display:flex; gap:8px; pointer-events:none;
+  padding:28px 16px max(20px, env(safe-area-inset-bottom)); background:linear-gradient(rgba(15,17,16,0), #0F1110 34%); }
+.pp__cta button { border:none; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
+.pp__main { flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; height:64px; padding:0 8px 0 24px; border-radius:32px;
+  background:var(--accent); color:var(--ink); font:500 17px/1.15 var(--font-body); text-align:left; }
+.pp__bell { flex:none; width:64px; height:64px; border-radius:50%; display:grid; place-items:center; }
+.pp__bell svg { width:22px; height:22px; } .pp__bell.on { background:#fff; color:var(--ink); }
+.pp button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; } .pp__main:focus-visible { outline-color:#fff; }
+
 /* 3D bike */
 .hero--3d { background:linear-gradient(180deg, #FFFFFF 0%, #E4E7E1 58%, #C9CDC5 100%); min-height:430px; }
 .b3d { position:absolute; inset:0 0 178px; }
@@ -12988,13 +13032,9 @@ body { background:var(--paper); font-family:var(--font-body); }
 .b3d--on canvas { opacity:1; }
 .b3d:not(.b3d--on)::after { content:''; position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px;
   border-radius:50%; border:2px solid rgba(15,17,15,.14); border-top-color:var(--ink); animation:spin 1s linear infinite; }
-.overlay.overlay--3d { flex-direction:column; align-items:center; justify-content:flex-start; background:var(--paper); }
-.overlay--3d .sheet { flex:1; min-height:0; max-height:none; position:relative; margin-top:-24px;
-  box-shadow:0 -8px 24px rgba(15,17,15,.1); }
-.b3d--part { position:relative; inset:auto; flex:none; width:100%; max-width:430px;
-  height:calc(clamp(220px, 42vh, 400px) + env(safe-area-inset-top));
-  background:linear-gradient(180deg, #FFFFFF 0%, #E4E7E1 70%, #D3D7CF 100%); }
-.b3d--part canvas { top:env(safe-area-inset-top); height:calc(100% - 24px - env(safe-area-inset-top)); }
+.b3d--part { position:relative; inset:auto; }
+.b3d--part:not(.b3d--on)::after { border-color:rgba(255,255,255,.18); border-top-color:#fff; }
+.b3d--part canvas { -webkit-mask-image:linear-gradient(transparent, #000 9%, #000 72%, transparent); mask-image:linear-gradient(transparent, #000 9%, #000 72%, transparent); }
 .b3d__pins[hidden] { display:none; }
 .b3d__pins { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .b3d__pin { position:absolute; left:-22px; top:-22px; width:44px; height:44px; padding:0; border:none;
@@ -13370,7 +13410,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
 .spin { animation:spin 1s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 
-@media (prefers-reduced-motion:reduce) { .circle,.bikecard,.toggle button,.toggle button::after,.progress>div { transition:none; } .b3d canvas { transition:none; } .spin,.float-cta,.overlay,.sheet,.confirm,.toast,.screen-in,.lr { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .circle,.bikecard,.toggle button,.toggle button::after,.progress>div { transition:none; } .b3d canvas { transition:none; } .spin,.float-cta,.overlay,.sheet,.confirm,.toast,.screen-in,.lr,.pp { animation:none; } }
 `,
     Ue = () => crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   async function Su(a, e) {
@@ -13751,7 +13791,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
     Sn = (a, e) => (e ? (a >= e ? "over" : a / e >= 0.8 ? "near" : "ok") : "ok"),
     svcAlerts = (bikes, parts, installs, rides) =>
       parts
-        .filter((p) => !p.retired && p.interval_m)
+        .filter((p) => !p.retired && !p.muted && p.interval_m)
         .map((p) => {
           let bid = jt(installs, p.id),
             bk = bid ? bikes.find((b) => b.id === bid) : null;
@@ -14072,14 +14112,12 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
           );
       }, [l, a, e]));
   }
-  function Ye({ title: a, onClose: e, children: t, dark: l, top: stage }) {
+  function Ye({ title: a, onClose: e, children: t, dark: l }) {
     let [u, o] = (0, O.useState)(null);
     return (0, d.jsxs)("div", {
-      className: `overlay${stage ? " overlay--3d" : ""}`,
+      className: "overlay",
       onClick: (i) => i.target === i.currentTarget && e(),
-      children: [
-        stage,
-        (0, d.jsxs)("div", {
+      children: (0, d.jsxs)("div", {
         className: `sheet${l ? " sheet--dark" : ""}`,
         role: "dialog",
         "aria-label": a,
@@ -14105,8 +14143,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
           }),
           (0, d.jsx)(R0.Provider, { value: o, children: t }),
         ],
-      }, "sheet"),
-      ],
+      }),
     });
   }
   function fa({ label: a, hint: e, children: t }) {
@@ -14333,6 +14370,18 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
       ],
     });
   }
+  // the page behind and the top of the phone take the colour of a full-screen page
+  function pageColor(a) {
+    (0, O.useEffect)(() => {
+      let e = document.querySelector('meta[name="theme-color"]'),
+        t = document.body.style.background,
+        l = e?.getAttribute("content");
+      ((document.body.style.background = a), e?.setAttribute("content", a));
+      return () => {
+        ((document.body.style.background = t), e?.setAttribute("content", l));
+      };
+    }, []);
+  }
   /* ---- New ride: a dial for the distance and what it does to the parts ---- */
   var DIAL_MAX = 300, // km on the dial, a longer ride can be typed
     DIAL_STEP = 11.6; // px for one km, same as --step in .lr
@@ -14393,16 +14442,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
         byHand.current = !0;
       };
     ((0, O.useLayoutEffect)(() => void place(km), []),
-      (0, O.useEffect)(() => {
-        // the top of the phone turns yellow with the screen
-        let n = document.querySelector('meta[name="theme-color"]'),
-          x = document.body.style.background,
-          y = n?.getAttribute("content");
-        ((document.body.style.background = "#EFFF3B"), n?.setAttribute("content", "#EFFF3B"));
-        return () => {
-          ((document.body.style.background = x), n?.setAttribute("content", y));
-        };
-      }, []));
+      pageColor("#EFFF3B"));
     return (0, d.jsxs)("div", {
       className: "lr",
       role: "dialog",
@@ -15254,7 +15294,16 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
       ],
     });
   }
-  function Cm({
+  var dayMonth = (a) => {
+      let e = new Date(a + "T00:00:00"),
+        t = { day: "numeric", month: "short" };
+      return e.toLocaleDateString("en-GB", e.getFullYear() === new Date().getFullYear() ? t : { ...t, year: "numeric" });
+    },
+    newPart = (a) => {
+      let e = a === "Other" ? "part" : a.startsWith("Pads") ? "brake pads" : a === "Tires" ? "tire" : a === "Wheels" ? "wheel" : a.toLowerCase();
+      return /([^s]s|sealant)$/.test(e) ? `Log new ${e}` : `Log a new ${e}`;
+    };
+  function PartPage({
     part: a,
     bikes: e,
     installs: t,
@@ -15268,7 +15317,13 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
     onRestore: g,
     onDelete: v,
     onLogService: h,
+    onMute: mute,
+    onPick: pick,
+    onBike,
+    onClose: close,
   }) {
+    pageColor("#0F1110");
+    let more = (0, O.useRef)(null);
     let x = Cu[bn[a.type] || a.type] || Cu.other,
       I = jt(t, a.id),
       q = e.find((n) => n.id === I),
@@ -15283,36 +15338,93 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
       N = [
         { icon: yl, label: "Edit", fn: o },
         !a.retired && I && { icon: yu, label: "To shelf", fn: i },
-        (!I || a.retired) && { icon: vu, label: "Mount", fn: f },
-        !a.retired && I && { icon: bu, label: "Replace", fn: r },
-        a.retired && { icon: Oo, label: "Restore", fn: g },
+        a.retired && { icon: vu, label: "Mount", fn: f },
         !a.retired && { icon: To, label: "Retire", fn: c },
         { icon: zo, label: "Service", fn: h },
         { icon: vt, label: "Delete", fn: v, warn: !0 },
-      ].filter(Boolean);
-    return (0, d.jsxs)(d.Fragment, {
+      ].filter(Boolean),
+      main = a.retired
+        ? { icon: Oo, label: "Restore this part", fn: g }
+        : I
+          ? { icon: xl, label: newPart(x.label), fn: r }
+          : { icon: vu, label: "Mount on a bike", fn: f },
+      MainIcon = main.icon,
+      pill = a.retired
+        ? "Retired"
+        : !I
+          ? "On the shelf"
+          : s === "over"
+            ? "Due now"
+            : s === "near"
+              ? "Due soon"
+              : a.interval_m
+                ? "In good shape"
+                : null,
+      about = [
+        !a.name.toLowerCase().includes(x.label.toLowerCase().replace(/ \(.*|s$/g, "")) && x.label,
+        !a.retired && q && `on ${q.name} since ${dayMonth(L)}`,
+      ].filter(Boolean).join(", ");
+    return (0, d.jsxs)("div", {
+      className: `pp pp--${a.retired || !I ? "ok" : s}`,
+      role: "dialog",
+      "aria-label": a.name,
       children: [
         (0, d.jsxs)("div", {
-          className: "type-hero type-hero--static",
+          className: "pp__first",
           children: [
-            (0, d.jsx)("span", {
-              className: "circle circle--tint",
-              "aria-hidden": "true",
-              children: (0, d.jsx)(Iu, { type: a.type }),
-            }),
-            (0, d.jsxs)("span", {
-              className: "lbl",
+            (0, d.jsxs)("div", {
+              className: "pp__bar",
               children: [
-                a.name,
-                (0, d.jsxs)("small", {
-                  children: [x.label, a.weight_g ? ` \xB7 ${a.weight_g} g` : ""],
+                (0, d.jsx)("button", {
+                  className: "circle",
+                  "aria-label": "Close",
+                  onClick: close,
+                  children: (0, d.jsx)(Ll, { style: { transform: "scaleX(-1)" } }),
                 }),
+                pill && (0, d.jsx)("span", { className: "pp__pill", children: pill }),
               ],
             }),
-            s === "over" && (0, d.jsx)("span", { className: "chip chip--over", children: "Due" }),
-            s === "near" && (0, d.jsx)("span", { className: "chip chip--near", children: "Soon" }),
+            (0, d.jsx)("h1", { children: a.name }),
+            (0, d.jsx)("p", { className: "pp__about", children: about ? about[0].toUpperCase() + about.slice(1) : "\xA0" }),
+            (0, d.jsx)(PartStage, { part: a, bike: a.retired ? null : q, state: s, onBike, onPick: pick }),
+            (0, d.jsxs)("p", {
+              className: "pp__num",
+              children: [Da(M), (0, d.jsx)("small", { children: "km" })],
+            }),
+            a.interval_m
+              ? (0, d.jsxs)(d.Fragment, {
+                  children: [
+                    (0, d.jsx)("div", {
+                      className: "pp__track",
+                      children: (0, d.jsx)("i", { style: { width: `${m}%` } }),
+                    }),
+                    (0, d.jsxs)("p", {
+                      className: "pp__scale",
+                      children: [
+                        (0, d.jsx)("span", { children: "0 km" }),
+                        (0, d.jsxs)("b", { children: ["Replace at ", Da(a.interval_m), " km"] }),
+                      ],
+                    }),
+                  ],
+                })
+              : (0, d.jsx)("p", {
+                  className: "pp__scale",
+                  children: (0, d.jsx)("span", { children: "No service interval set" }),
+                }),
+            (0, d.jsxs)("button", {
+              className: "pp__down",
+              onClick: () =>
+                more.current.scrollIntoView({
+                  behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth",
+                }),
+              children: ["Details", (0, d.jsx)(ue, { style: { transform: "rotate(90deg)" } })],
+            }),
           ],
         }),
+        (0, d.jsxs)("div", {
+          className: "pp__more",
+          ref: more,
+          children: [
         (0, d.jsx)("div", {
           className: "action-row",
           children: N.map((n) => {
@@ -15334,55 +15446,6 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
               n.label,
             );
           }),
-        }),
-        (0, d.jsxs)("div", {
-          className: "stat-card__panel",
-          style: { marginBottom: 14 },
-          children: [
-            (0, d.jsxs)("div", {
-              className: "stat-card__grid",
-              children: [
-                (0, d.jsxs)("div", {
-                  children: [
-                    (0, d.jsx)("div", { className: "panel__label", children: "Distance used" }),
-                    (0, d.jsxs)("div", {
-                      className: `panel__big${s === "over" ? " panel__big--warn" : ""}`,
-                      children: [Da(M), (0, d.jsx)("small", { children: "km" })],
-                    }),
-                  ],
-                }),
-                (0, d.jsxs)("div", {
-                  className: "panel__side",
-                  children: [
-                    (0, d.jsx)("div", { className: "panel__label", children: "Interval" }),
-                    a.interval_m ? `${Da(a.interval_m)} km` : "\u2014",
-                  ],
-                }),
-              ],
-            }),
-            a.interval_m &&
-              m >= 75 &&
-              (0, d.jsxs)("div", {
-                className: "hatch",
-                children: [
-                  (0, d.jsx)("div", {
-                    className: "hatch__track",
-                    children: (0, d.jsx)("div", {
-                      className: `hatch__fill${s === "over" ? " hatch__fill--warn" : ""}`,
-                      style: { width: `${m}%` },
-                    }),
-                  }),
-                  (0, d.jsx)("div", { className: "hatch__marker", style: { left: `${m}%` } }),
-                  (0, d.jsxs)("div", {
-                    className: "hatch__minmax",
-                    children: [
-                      (0, d.jsx)("span", { children: "0 km" }),
-                      (0, d.jsxs)("span", { children: [Da(a.interval_m), " km"] }),
-                    ],
-                  }),
-                ],
-              }),
-          ],
         }),
         (0, d.jsxs)("div", {
           className: "flat",
@@ -15596,6 +15659,35 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
                 ),
               ),
             }),
+          ],
+        }),
+        (0, d.jsxs)("div", {
+          className: "pp__cta",
+          children: [
+            (0, d.jsxs)("button", {
+              className: "pp__main",
+              onClick: main.fn,
+              children: [
+                main.label,
+                (0, d.jsx)("span", {
+                  className: "circle circle--dark",
+                  "aria-hidden": "true",
+                  children: (0, d.jsx)(MainIcon, {}),
+                }),
+              ],
+            }),
+            !a.retired &&
+              I &&
+              a.interval_m &&
+              (0, d.jsx)("button", {
+                className: `pp__bell${a.muted ? " on" : ""}`,
+                "aria-label": "Mute alerts for this part",
+                "aria-pressed": !!a.muted,
+                onClick: mute,
+                children: (0, d.jsx)(BellOff, {}),
+              }),
+          ],
+        }),
       ],
     });
   }
@@ -16750,14 +16842,61 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
       g.endsWith("_") ? ends.map((k) => g + k) : [g],
     );
   }
-  // the top of a part's sheet: the same 3D bike, flown to that part
-  function Part3D({ part: a }) {
-    let e = (0, O.useRef)(null);
-    ((0, O.useLayoutEffect)(() => {
-      live3d?.view.focus(e.current, parts3d(a));
-    }, [a.id, a.type, a.name]),
-      (0, O.useLayoutEffect)(() => () => live3d?.view.home(), []));
-    return (0, d.jsx)("div", { ref: e, className: "b3d b3d--on b3d--part" });
+  var wait3d = null, // settles once the bike page's own 3D is up, or has failed
+    get3d = () => (window.loadBike3D ? window.loadBike3D() : import("./bike3d.js"));
+  // the most worn part under the finger wins
+  function pick3d(items, { id, near }) {
+    return id
+      ? items.find((y) => y.part.id === id)?.part
+      : (items.find((y) => y.state !== "ok" && y.on.some((g) => near.includes(g))) ||
+          near.map((g) => items.find((y) => y.on.includes(g))).find(Boolean))?.part;
+  }
+  // The picture on a part's page: the 3D bike flown to that part. It borrows the bike page's
+  // 3D when that is open, and loads its own when the part was opened from Storage.
+  function PartStage({ part: a, bike: e, state: t, onBike: l, onPick: u }) {
+    let o = (0, O.useRef)(null),
+      i = (0, O.useRef)(null),
+      f = (0, O.useRef)(null),
+      [r, c] = (0, O.useState)(!1),
+      [g, v] = (0, O.useState)(!1),
+      on = parts3d(a),
+      kind = e && !e.trainer && on.length ? BIKE_3D[e.type || "road"] : null;
+    f.current = { pick: (x) => {
+        let y = pick3d(l, x);
+        y && y.id !== a.id && u(y);
+      }, look: () => i.current?.focus(o.current, on, t) };
+    (0, O.useLayoutEffect)(() => {
+      if (!kind) return;
+      let off = !1,
+        own = null;
+      (v(!1), c(!1));
+      Promise.resolve(wait3d)
+        .then(async () => {
+          if (off) return;
+          if (live3d?.bikeId === e.id) i.current = live3d.view;
+          else
+            i.current = own = await (await get3d()).show({
+              el: o.current,
+              kind,
+              alive: () => !off,
+              onPick: (x) => f.current.pick(x),
+            });
+          if (off) return own?.stop();
+          (f.current.look(), c(!0));
+        })
+        .catch((x) => {
+          (console.error("3D part failed", x), off || v(!0));
+        });
+      return () => {
+        ((off = !0), own ? own.stop() : i.current && live3d?.view === i.current && i.current.home(), (i.current = null));
+      };
+    }, [kind, e?.id]);
+    (0, O.useLayoutEffect)(() => {
+      f.current.look();
+    }, [a.id, a.type, a.name, t]);
+    return kind && !g
+      ? (0, d.jsx)("div", { ref: o, className: `b3d b3d--part${r ? " b3d--on" : ""}` }, "3d")
+      : (0, d.jsx)("div", { className: "pp__icon", children: (0, d.jsx)(Iu, { type: a.type }) }, "icon");
   }
   function Bike3D({ bikeId, kind, parts: a, installs: e, rides: t, onPick: l, onFail: u }) {
     let o = (0, O.useRef)(null),
@@ -16785,19 +16924,15 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
     f.current = {
       look,
       pick: ({ id, near }) => {
-        // the most worn part under the finger wins
-        let x = id
-          ? items.find((y) => y.part.id === id)
-          : items.find((y) => y.state !== "ok" && y.on.some((g) => near.includes(g))) ||
-            near.map((g) => items.find((y) => y.on.includes(g))).find(Boolean);
-        x && l(x.part);
+        let x = pick3d(items, { id, near });
+        x && l(x);
       },
       fail: u,
     };
     (0, O.useEffect)(() => {
       let off = !1;
       c(!1);
-      (window.loadBike3D ? window.loadBike3D() : import("./bike3d.js"))
+      wait3d = get3d()
         .then((m) => {
           if (off) return;
           return m.show({
@@ -17593,7 +17728,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
     let p = (y) => {
         (L(y), setTimeout(() => L(null), 2400));
       },
-      C = (y, w, z, F) => T({ title: y, message: w, action: z, label: F });
+      C = (y, w, z, F, ia) => T({ title: y, message: w, action: z, label: F, tone: ia });
     (0, O.useEffect)(() => {
       let y = I.screen === "ride" || I.screen === "stats";
       document.body.style.background = y ? "#0F110F" : "#F2F3F1";
@@ -17777,6 +17912,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
             url: y.url,
             price: y.price,
             bought_date: y.bought_date,
+            muted: w?.muted,
           },
           F = r;
         (w
@@ -18013,29 +18149,37 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
           M?.type === "part-view" &&
             (() => {
               let y = i.find((w) => w.id === M.part.id) || M.part;
-              return (0, d.jsx)(Ye, {
-                title: y.name,
+              let home = t.find((w) => w.id === jt(r, y.id));
+              return (0, d.jsx)(PartPage, {
+                part: y,
+                bikes: t,
+                installs: r,
+                rides: u,
+                service: g,
+                onBike: home
+                  ? Xo(i, r, home.id).map((w) => ({ part: w, on: parts3d(w), state: Sn(Au(w, r, u), w.interval_m) }))
+                  : [],
+                onPick: (w) => s({ type: "part-view", part: w }),
                 onClose: () => s(null),
-                top:
-                  live3d && jt(r, y.id) === live3d.bikeId && parts3d(y).length > 0
-                    ? (0, d.jsx)(Part3D, { part: y }, "3d")
-                    : null,
-                children: (0, d.jsx)(Cm, {
-                  part: y,
-                  bikes: t,
-                  installs: r,
-                  rides: u,
-                  service: g,
-                  onEdit: () => s({ type: "part", part: y }),
-                  onShelf: () => aa(y),
-                  onMount: () => s({ type: "mount-to", part: y }),
-                  onReplace: () => xa(y),
-                  onRetire: () => P(y),
-                  onRestore: () => Y(y),
-                  onDelete: () => j(y),
-                  onLogService: () =>
-                    s({ type: "service", bikeId: jt(r, y.id), presetPartId: y.id }),
-                }),
+                onMute: () => {
+                  (Z(i.map((w) => (w.id === y.id ? { ...w, muted: !w.muted } : w))),
+                    p(y.muted ? "Alerts are on for this part" : "Alerts are off for this part"));
+                },
+                onEdit: () => s({ type: "part", part: y }),
+                onShelf: () => aa(y),
+                onMount: () => s({ type: "mount-to", part: y }),
+                onReplace: () =>
+                  C(
+                    "Start a new one?",
+                    `${y.name} is retired at ${Da(Au(y, r, u))} km and a new one starts at 0 today.`,
+                    () => xa(y),
+                    "Start new",
+                    "accent",
+                  ),
+                onRetire: () => P(y),
+                onRestore: () => Y(y),
+                onDelete: () => j(y),
+                onLogService: () => s({ type: "service", bikeId: jt(r, y.id), presetPartId: y.id }),
               });
             })(),
           M?.type === "mount-to" &&
@@ -18200,7 +18344,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
                         children: "Cancel",
                       }),
                       (0, d.jsx)("button", {
-                        className: "btn btn--warn",
+                        className: `btn btn--${b.tone || "warn"}`,
                         onClick: () => {
                           let y = b.action;
                           (T(null), y());
