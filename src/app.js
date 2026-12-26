@@ -12922,6 +12922,28 @@ body { background:var(--paper); font-family:var(--font-body); }
 }
 .hero__note--action:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
+/* 3D bike */
+.hero--3d { background:linear-gradient(180deg, #FFFFFF 0%, #E4E7E1 58%, #C9CDC5 100%); min-height:430px; }
+.b3d { position:absolute; inset:0 0 178px; }
+.b3d canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; cursor:grab;
+  opacity:0; transition:opacity .4s; -webkit-tap-highlight-color:transparent; }
+.b3d canvas:active { cursor:grabbing; }
+.b3d--on canvas { opacity:1; }
+.b3d:not(.b3d--on)::after { content:''; position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px;
+  border-radius:50%; border:2px solid rgba(15,17,15,.14); border-top-color:var(--ink); animation:spin 1s linear infinite; }
+.b3d__pins { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.b3d__pin { position:absolute; left:-22px; top:-22px; width:44px; height:44px; padding:0; border:none;
+  background:none; cursor:pointer; pointer-events:auto; }
+.b3d__pin::after { content:''; position:absolute; inset:16px; border-radius:50%; background:var(--warn);
+  border:2px solid #fff; box-shadow:0 1px 4px rgba(15,17,15,.4); }
+.b3d__pin--near::after { background:var(--accent); border-color:var(--ink); }
+.b3d__pin:focus-visible { outline:2px solid var(--accent-ink); border-radius:50%; }
+.hero__view { position:absolute; top:14px; left:14px; z-index:2; min-width:64px; height:40px; padding:0 16px;
+  border:none; border-radius:var(--r-pill); background:rgba(15,17,15,.82); color:#fff; cursor:pointer;
+  font-family:var(--font-display); font-size:13px; font-weight:500; }
+.hero__view:focus-visible { outline:2px solid var(--accent-ink); outline-offset:2px; }
+.hero--3d .glass { background:rgba(15,17,15,.86); }
+
 .glass {
   position:relative; background:var(--glass);
   -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px);
@@ -13283,7 +13305,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
 .spin { animation:spin 1s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 
-@media (prefers-reduced-motion:reduce) { .circle,.bikecard,.toggle button,.toggle button::after,.progress>div { transition:none; } .spin,.float-cta,.overlay,.sheet,.confirm,.toast,.screen-in { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .circle,.bikecard,.toggle button,.toggle button::after,.progress>div { transition:none; } .b3d canvas { transition:none; } .spin,.float-cta,.overlay,.sheet,.confirm,.toast,.screen-in { animation:none; } }
 `,
     Ue = () => crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   async function Su(a, e) {
@@ -16317,6 +16339,104 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
       ],
     });
   }
+  /* ---- 3D bike (src/bike3d.js draws it, this part knows the wear) ---- */
+  var hero3d = !0; // 3D or photo on top of the bike page, the last choice is kept
+  Su("hero3d", !0).then((a) => (hero3d = a));
+  var BIKE_3D = { road: "road", gravel: "cross", mtb: "mountain", other: "city" },
+    // part type in the app -> parts of the model; "_" means one front, one rear
+    PART_3D = {
+      chain: ["chain"], tire: ["tyre_"], "inner-tube": ["tyre_"], "tire-liner": ["tyre_"], sealant: ["tyre_"],
+      wheel: ["rim_"], spokes: ["spokes_"], "hub-front": ["hub_f"], "hub-rear": ["hub_r"], axle: ["axle_"],
+      cassette: ["cassette"], "brake-pads": ["pads_"], "brake-pads-rim": ["caliper_"], rotor: ["rotor_"],
+      "brake-caliper": ["caliper_"], brake: ["caliper_"], "brake-adapter": ["caliper_"],
+      "brake-booster": ["caliper_"], "brake-lever": ["lever"], "brake-lever-hydro": ["lever"],
+      crankset: ["crank", "chainring"], "bottom-bracket": ["bb"], "chainring-guard": ["chainring"],
+      "derailleur-front": ["fd"], "derailleur-rear": ["rd"], hanger: ["hanger"], shifter: ["shifter"],
+      handlebar: ["bar"], grips: ["grips"], stem: ["stem"], headset: ["headset"], fork: ["fork"],
+      frame: ["frame"], saddle: ["saddle"], seatpost: ["seatpost"], pedals: ["pedals"],
+      "bottle-cage": ["cage"], bottle: ["bottle"],
+    };
+  function parts3d(part) {
+    let n = (part.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
+      front = /\b(front|fata)\b/i.test(n),
+      rear = /\b(rear|back|spate)\b/i.test(n),
+      ends = front === rear ? ["r", "f"] : front ? ["f"] : ["r"];
+    return (PART_3D[bn[part.type] || part.type] || []).flatMap((g) =>
+      g.endsWith("_") ? ends.map((k) => g + k) : [g],
+    );
+  }
+  function Bike3D({ kind, parts: a, installs: e, rides: t, onPick: l, onFail: u }) {
+    let o = (0, O.useRef)(null),
+      i = (0, O.useRef)(null),
+      f = (0, O.useRef)(null),
+      [r, c] = (0, O.useState)(!1),
+      rank = { over: 2, near: 1, ok: 0 },
+      items = a
+        .map((p) => ({ part: p, on: parts3d(p), state: Sn(Au(p, e, t), p.interval_m) }))
+        .sort((x, y) => rank[y.state] - rank[x.state]),
+      hot = items.filter((x) => x.on.length && x.state !== "ok"),
+      wear = {};
+    for (let x of hot) for (let g of x.on) wear[g] ||= x.state;
+    let word = (x) => (x.state === "over" ? "due" : "soon"),
+      look = {
+        wear,
+        pins: hot.map((x) => ({
+          id: x.part.id,
+          part: x.on[0],
+          state: x.state,
+          label: `${x.part.name}, ${word(x)}`,
+        })),
+      },
+      key = JSON.stringify(look);
+    f.current = {
+      look,
+      pick: ({ id, near }) => {
+        // the most worn part under the finger wins
+        let x = id
+          ? items.find((y) => y.part.id === id)
+          : items.find((y) => y.state !== "ok" && y.on.some((g) => near.includes(g))) ||
+            near.map((g) => items.find((y) => y.on.includes(g))).find(Boolean);
+        x && l(x.part);
+      },
+      fail: u,
+    };
+    (0, O.useEffect)(() => {
+      let off = !1;
+      c(!1);
+      (window.loadBike3D ? window.loadBike3D() : import("./bike3d.js"))
+        .then((m) => {
+          if (off) return;
+          return m.show({
+            el: o.current,
+            kind,
+            ...f.current.look,
+            alive: () => !off,
+            onPick: (x) => f.current.pick(x),
+          });
+        })
+        .then((v) => {
+          if (!v) return;
+          if (off) return v.stop();
+          ((i.current = v), v.set(f.current.look), c(!0));
+        })
+        .catch((x) => {
+          (console.error("3D bike failed", x), off || f.current.fail());
+        });
+      return () => {
+        ((off = !0), i.current?.stop(), (i.current = null));
+      };
+    }, [kind]);
+    (0, O.useEffect)(() => {
+      i.current?.set(f.current.look);
+    }, [key]);
+    return (0, d.jsx)("div", {
+      ref: o,
+      className: `b3d${r ? " b3d--on" : ""}`,
+      role: "group",
+      "aria-label":
+        "3D bike. " + (hot.length ? hot.map((x) => `${x.part.name}: ${word(x)}`).join(", ") : "No part is due"),
+    });
+  }
   function Bm({
     bike: a,
     rides: e,
@@ -16346,7 +16466,11 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
         n.parts && `parts ${(n.parts / 1e3).toFixed(1)}`,
         n.water && `water ${(n.water / 1e3).toFixed(1)}`,
       ].filter(Boolean),
-      C = n.total > 0 || a.bought_date || a.price != null || (a.retired && a.retired_date);
+      C = n.total > 0 || a.bought_date || a.price != null || (a.retired && a.retired_date),
+      kind3d = a.trainer ? null : BIKE_3D[a.type || "road"],
+      [want3d, setWant3d] = (0, O.useState)(hero3d),
+      [no3d, setNo3d] = (0, O.useState)(!1),
+      show3d = kind3d && want3d && !no3d;
     return (0, d.jsxs)("div", {
       className: "app",
       children: [
@@ -16379,9 +16503,28 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
         }),
         q0(a) && (0, d.jsx)("p", { className: "display__sub", children: q0(a) }),
         (0, d.jsxs)("div", {
-          className: "hero",
+          className: `hero${show3d ? " hero--3d" : ""}`,
           children: [
-            o
+            kind3d &&
+              !no3d &&
+              o &&
+              (0, d.jsx)("button", {
+                className: "hero__view",
+                onClick: () => {
+                  ((hero3d = !want3d), setWant3d(hero3d), Lt("hero3d", hero3d));
+                },
+                children: show3d ? "Photo" : "3D",
+              }),
+            show3d
+              ? (0, d.jsx)(Bike3D, {
+                  kind: kind3d,
+                  parts: q,
+                  installs: l,
+                  rides: e,
+                  onPick: v,
+                  onFail: () => setNo3d(!0),
+                })
+              : o
               ? (0, d.jsxs)(d.Fragment, {
                   children: [
                     (0, d.jsx)("img", {
@@ -17404,7 +17547,9 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
                   parts: i,
                   installs: r,
                   photos: h,
-                  onOpenBike: (y) => q({ screen: "bike", bikeId: y }),
+                  onOpenBike: (y) => {
+                    (q({ screen: "bike", bikeId: y }), window.scrollTo(0, 0));
+                  },
                   onAddBike: () => s({ type: "bike" }),
                   onImport: () => s({ type: "import" }),
                   onNotifications: () => s({ type: "notifications" }),
