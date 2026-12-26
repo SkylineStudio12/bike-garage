@@ -8,3 +8,7 @@ Every mesh is named `<part>__<material>`, for example `chain__chain` or `tyre_r_
 the vertex colours. `<kind>-shadow.webp` is the shadow on the floor (white = dark).
 
 The models are exported from Blender and packed with `gltfpack -cc -kn -km -vp 14 -vn 8 -vc 8`.
+
+`<kind>-parts.webp` holds the pictures of the Parts page: one part alone per cell of 320 px, 6 in a row,
+in the order of `STILLS` in `src/app.js`. They are drawn with `still()` from `src/bike3d.js`. A part that
+a bike does not have (disc brakes on the city bike) comes from the road bike.

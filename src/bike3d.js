@@ -32,10 +32,37 @@ const SIDE = {
 // The chain runs along the whole drivetrain, so its picture is the cassette end, from behind.
 const SHOT = { chain: { x: 0.085, y: 0.13, w: 0.24, h: 0.27, yaw: 0.5, tilt: 0.1 } };
 
+// cubic-bezier(.3, 0, .1, 1), the same curve as the page around the bike
+function ease(x) {
+  let a = 0, b = 1, t = x;
+  for (let i = 0; i < 20; i++) {
+    const at = 0.9 * t * (1 - t) ** 2 + 0.3 * t * t * (1 - t) + t ** 3;
+    if (at < x) a = t; else b = t;
+    t = (a + b) / 2;
+  }
+  return 3 * t * t * (1 - t) + t ** 3;
+}
+
+// The pictures on the Parts page: one part alone, seen from here. A flight from such a picture starts the same way.
+// Some only make sense with their neighbours.
+const ALONE = {
+  crank: ['crank', 'chainring'], pedals: ['pedals', 'crank', 'chainring'], rim: ['rim_r', 'spokes_r', 'hub_r'],
+  bar: ['bar', 'grips', 'shifter', 'lever', 'stem'], stem: ['stem', 'bar'], grips: ['grips', 'shifter'], shifter: ['shifter', 'lever', 'bar', 'grips'],
+  lever: ['lever', 'shifter', 'bar', 'grips'],
+};
+const stillYaw = (part) => ({ chain: 0.4, bottle: 0.35, cage: 0.35, frame: 0.35 })[part] ?? SIDE[part] ?? 0.65;
+function stillGoal(boxes, on, part) {
+  const b = new Box3(), yaw = stillYaw(part);
+  on.forEach((o) => boxes[o] && b.union(boxes[o]));
+  const s = b.getSize(new Vector3());
+  const side = Math.max(s.x * Math.abs(Math.cos(yaw)) + s.z * Math.abs(Math.sin(yaw)), s.y) / 0.94;
+  return { at: b.getCenter(new Vector3()), w: side, h: side, tilt: 0.12, dark: 0, yaw };
+}
+
 let gl; // one renderer for the whole app: phones allow only a few
 const models = new Map();
 
-function studio(renderer, fill) {
+function studio(renderer, fill, size = 256) {
   const s = new Scene();
   s.add(new Mesh(new SphereGeometry(10, 24, 12), new MeshBasicMaterial({ color: fill, side: BackSide })));
   const box = (w, h, at, k) => {
@@ -50,7 +77,7 @@ function studio(renderer, fill) {
   box(7, 2, [0, 4, -5], 6);
   box(5, 1.6, [1.5, 2.2, 8], 4);
   box(4, 2, [5.5, -0.4, 7], 2.4);
-  const p = new PMREMGenerator(renderer), t = p.fromScene(s, 0.03).texture;
+  const p = new PMREMGenerator(renderer), t = p.fromScene(s, 0.03, 0.1, 100, { size }).texture;
   p.dispose();
   return t;
 }
@@ -60,7 +87,9 @@ function renderer() {
   const r = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   r.toneMapping = LinearToneMapping;
   r.toneMappingExposure = 0.9;
-  gl = { r, env: studio(r, '#63665f'), night: studio(r, '#0b0c0b') };
+  // the same lamps from a light room to a dark one: the steps between are only seen in flight
+  const day = new Color('#63665f'), night = new Color('#0b0c0b');
+  gl = { r, sky: [0, 0.25, 0.5, 0.75, 1].map((k) => studio(r, day.clone().lerp(night, k), k % 1 ? 64 : 256)) };
   return gl;
 }
 
@@ -128,6 +157,38 @@ function load(kind, base) {
   return models.get(kind);
 }
 
+export const preload = (kind, base = 'bikes/') => load(kind, base).then(() => {});
+
+/** Draws one part alone on a transparent canvas and returns it as a data URL: made bikes/<kind>-parts.webp. */
+export async function still(kind, part, size, base = 'bikes/') {
+  const { root, parts } = await load(kind, base), { r, sky } = renderer(), boxes = {};
+  root.position.x = 0;
+  root.updateMatrixWorld(true); // it may still be turned from the last picture
+  const ends = /^(pads|rotor|caliper)$/.test(part) ? '_f' : '_r';
+  parts.forEach((m) => (boxes[m.userData.part] ||= new Box3()).expandByObject(m));
+  const on = ALONE[part] || [boxes[part] ? part : part + ends];
+  if (!boxes[on[0]]) return null;
+  const g = stillGoal(boxes, on, part), scene = new Scene(), pivot = new Group(), HALF = Math.tan((8.5 * Math.PI) / 180);
+  const camera = new PerspectiveCamera(17, 1, 0.01, 30), key = new DirectionalLight('#fff', 1.2);
+  key.position.set(-1, 4, 3);
+  scene.environment = sky[0];
+  scene.add(pivot, key, new AmbientLight('#fff', 0.15));
+  pivot.add(root);
+  pivot.rotation.y = g.yaw;
+  root.children.forEach((o) => { if (o.name === 'floor') o.visible = false; });
+  parts.forEach((m) => { m.visible = on.includes(m.userData.part); });
+  const d = g.h / (2 * HALF), at = g.at.clone().applyAxisAngle(camera.up, g.yaw);
+  camera.position.set(at.x, at.y + g.tilt * d, at.z + d);
+  camera.lookAt(at);
+  r.toneMappingExposure = 1.35;
+  r.setPixelRatio(1);
+  r.setSize(size, size, false);
+  r.render(scene, camera);
+  parts.forEach((m) => { m.visible = true; });
+  pivot.remove(root);
+  return r.domElement.toDataURL();
+}
+
 /**
  * show({ el, kind, base, wear, pins, onPick, alive }) puts the bike in `el`.
  * wear: { partName: 'over' | 'near' }, pins: [{ id, part, state, label }]
@@ -137,13 +198,13 @@ function load(kind, base) {
 export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], onPick, alive: wanted = () => true }) {
   const { root, parts } = await load(kind, base);
   if (!wanted()) return null; // the page is gone already, the model may be in use elsewhere
-  const { r, env, night } = renderer();
+  const { r, sky } = renderer();
   const canvas = r.domElement;
   const scene = new Scene(), pivot = new Group(), camera = new PerspectiveCamera(17, 1, 0.1, 20);
-  scene.environment = env;
   const key = new DirectionalLight('#fff', 1.2);
   key.position.set(-1, 4, 3);
   scene.add(key, new AmbientLight('#fff', 0.15), pivot);
+  root.updateMatrixWorld(true);
   const box = new Box3().setFromObject(root), mid = 0.09;
   root.position.x = -mid;
   pivot.add(root);
@@ -151,6 +212,7 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
   const boxes = {}; // where every part is, with the bike seen from the side
   parts.forEach((m) => (boxes[m.userData.part] ||= new Box3()).expandByObject(m));
 
+  const floor = root.children.find((c) => c.name === 'floor');
   const layer = document.createElement('div');
   layer.className = 'b3d__pins';
   el.append(canvas, layer);
@@ -159,6 +221,10 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
   let yaw = calm ? 0.32 : 1.15, to = 0.32, alive = true, queued = 0, dots = [], W = 0, H = 0;
 
   const tint = {};
+  const alone = () => {
+    const name = only[0].replace(/_[fr]$/, '');
+    return stillGoal(boxes, ALONE[name]?.map((o) => o.replace(/_r$/, only[0].slice(-2))) || [only[0]], name);
+  };
   const paintOf = { over: DUE, near: SOON, ok: OK };
   const mat = (state) => (tint[state] ||= new MeshStandardMaterial({
     color: new Color(paintOf[state]).multiplyScalar(0.85), emissive: paintOf[state],
@@ -197,17 +263,41 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
     });
   };
 
-  // what the camera looks at: a point on the bike, the width and height to show, how far it looks down
-  const whole = () => ({ at: new Vector3(0, (box.max.y - 0.02) / 2, 0), w: 1.9, h: 1.12, tilt: 0.02 });
-  const now = whole();
-  let goal = whole(), home = true, place = el;
+  // What to show: a point on the bike, the width and height around it, how far the camera looks down,
+  // and how dark the room is. `area` is the element it has to fit in, the canvas may be larger.
+  const whole = () => ({ at: new Vector3(0, (box.max.y - 0.02) / 2, 0), w: 1.9, h: 1.12, tilt: 0.02, dark: 0 });
+  let goal = whole(), home = true, place = el, area = el, glowing = 0;
+  // the same in pixels: ppu = pixels per metre, x and y = from the middle of the canvas, ref = lens
+  const pose = (g, within) => {
+    const c = canvas.getBoundingClientRect(), a = within.getBoundingClientRect();
+    return {
+      at: g.at.clone(), tilt: g.tilt, dark: g.dark, ref: a.height || 1,
+      ppu: Math.min(a.width / g.w, a.height / g.h) || 1,
+      x: a.left + a.width / 2 - c.left - c.width / 2, y: a.top + a.height / 2 - c.top - c.height / 2,
+    };
+  };
+  let now = null, end = null, flight = null;
   const turn = (a) => { to = a + Math.round((to - a) / (2 * Math.PI)) * 2 * Math.PI; };
+  const fly = (ms) => {
+    end = pose(goal, area);
+    flight = calm || !ms ? null : { from: { ...now, at: now.at.clone(), yaw }, ms, t0: 0 };
+    ask();
+  };
+  const HALF = Math.tan((8.5 * Math.PI) / 180);
   const aim = () => {
-    const half = Math.tan((camera.fov * Math.PI) / 360);
-    const d = Math.max(now.w / (2 * half * camera.aspect), now.h / (2 * half));
+    const d = now.ref / (2 * HALF * now.ppu);
+    camera.fov = (2 * Math.atan((H / now.ref) * HALF) * 180) / Math.PI;
+    camera.setViewOffset(W, H, -now.x, -now.y, W, H);
     v.copy(now.at).applyAxisAngle(camera.up, yaw);
     camera.position.set(v.x, v.y + now.tilt * d, v.z + d);
     camera.lookAt(v);
+    const k = now.dark;
+    r.toneMappingExposure = 0.9 + 0.1 * k;
+    scene.environment = sky[Math.round(k * 4)];
+    key.intensity = 1.2 - 0.5 * k;
+    floor.material.opacity = 1 - k;
+    floor.visible = k < 1;
+    glow.intensity = glowing * k;
   };
 
   const v = new Vector3();
@@ -218,7 +308,8 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
     r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     r.setSize(W, H, false);
     camera.aspect = W / H;
-    camera.updateProjectionMatrix();
+    end = pose(goal, area);
+    now ||= end;
     ask();
   };
   let last = 0;
@@ -226,18 +317,21 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
     queued = 0;
     if (!alive) return;
     const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016);
-    const k = calm ? 1 : 1 - Math.exp(-dt * 7), slow = calm ? 1 : 1 - Math.exp(-dt * 5);
-    yaw += (to - yaw) * k;
-    now.at.lerp(goal.at, slow);
-    now.w *= (goal.w / now.w) ** slow;
-    now.h *= (goal.h / now.h) ** slow;
-    now.tilt += (goal.tilt - now.tilt) * slow;
-    const moving = Math.abs(to - yaw) > 0.0005 || now.at.distanceTo(goal.at) > 0.0003 || Math.abs(now.w / goal.w - 1) > 0.001;
-    if (!moving) {
-      yaw = to;
-      now.at.copy(goal.at);
-      Object.assign(now, { w: goal.w, h: goal.h, tilt: goal.tilt });
-    }
+    let k = 1;
+    if (flight) {
+      flight.t0 ||= t;
+      k = Math.min(1, (t - flight.t0) / flight.ms);
+      const f = flight.from, e = ease(k), mix = (a, b) => a + (b - a) * e;
+      now = {
+        at: f.at.clone().lerp(end.at, e), ppu: f.ppu * (end.ppu / f.ppu) ** e, ref: f.ref * (end.ref / f.ref) ** e,
+        tilt: mix(f.tilt, end.tilt), dark: mix(f.dark, end.dark), x: mix(f.x, end.x), y: mix(f.y, end.y),
+      };
+      if (!flight.turned) yaw = mix(f.yaw, to);
+      if (k === 1) flight = null;
+    } else now = end;
+    if (!flight || flight.turned) yaw += (to - yaw) * (calm ? 1 : 1 - Math.exp(-dt * 7));
+    const moving = flight || Math.abs(to - yaw) > 0.0005;
+    if (!moving) yaw = to;
     last = moving ? t : 0;
     pivot.rotation.y = yaw;
     pivot.updateMatrixWorld();
@@ -282,7 +376,7 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
     if (!from) return;
     const dx = e.clientX - from.x;
     if (Math.abs(dx) > 6) from.moved = true;
-    if (from.moved) { to = from.yaw + dx * 0.011; ask(); }
+    if (from.moved) { if (flight) flight.turned = true; to = from.yaw + dx * 0.011; ask(); }
   };
   const up = (e) => {
     const f = from;
@@ -307,33 +401,32 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
   drawPins();
   size();
 
-  // up close the bike floats on a dark page: more light, no floor
-  const floor = root.children.find((c) => c.name === 'floor');
-  const dim = (dark) => {
-    r.toneMappingExposure = dark ? 1 : 0.9;
-    scene.environment = dark ? night : env;
-    key.intensity = dark ? 0.7 : 1.2;
-    floor.visible = !dark;
-    if (!dark) glow.intensity = 0;
-  };
-  dim(false);
-  const move3d = (next) => {
-    watch.unobserve(place);
+  // into another element, without a jump on the screen
+  const moveTo = (next, within) => {
+    const a = canvas.getBoundingClientRect();
+    watch.disconnect();
     place = next;
+    area = within;
     place.append(canvas, layer);
-    watch.observe(place);
+    const b = canvas.getBoundingClientRect();
+    if (now && a.width) {
+      now.x += a.left + a.width / 2 - b.left - b.width / 2;
+      now.y += a.top + a.height / 2 - b.top - b.height / 2;
+    }
     size();
+    watch.observe(place);
+    if (area !== place) watch.observe(area);
   };
 
   return {
-    focus(next, on, state = 'ok') {
+    // opts.area: where in `next` the part has to be, opts.from: an element the bike starts from, opts.ms
+    focus(next, on, state = 'ok', opts = {}) {
       const [part] = on, b = boxes[part];
-      if (!b) return;
+      if (!b) return false;
       only = on;
       mood = state;
       paint();
       home = false;
-      dim(true);
       layer.hidden = true;
       turn(SIDE[part.replace(/_[fr]$/, '')] ?? 0.32);
       const s = b.getSize(new Vector3()), c = Math.abs(Math.cos(to)), n = Math.abs(Math.sin(to));
@@ -342,28 +435,44 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
         w: Math.min(1.9, Math.max(0.34, (s.x * c + s.z * n) * 1.45)),
         h: Math.min(1.12, Math.max(0.3, s.y * 1.45)),
         tilt: 0.12,
+        dark: 1,
       };
       const shot = SHOT[part];
       if (shot) {
         turn(shot.yaw);
-        goal = { at: new Vector3(b.min.x + shot.x, b.min.y + shot.y, (b.min.z + b.max.z) / 2), w: shot.w, h: shot.h, tilt: shot.tilt };
+        Object.assign(goal, { at: new Vector3(b.min.x + shot.x, b.min.y + shot.y, (b.min.z + b.max.z) / 2), w: shot.w, h: shot.h, tilt: shot.tilt });
       }
       glow.color.set(paintOf[state]);
-      glow.intensity = state === 'ok' ? 0 : 0.3;
       glow.position.copy(goal.at);
-      if (next !== place) move3d(next);
-      ask();
+      glowing = state === 'ok' ? 0 : 0.3;
+      if (next !== place || opts.area !== area) moveTo(next, opts.area || next);
+      if (opts.still) {
+        const g = alone();
+        now = pose(g, opts.still);
+        yaw = g.yaw;
+        turn(to);
+      } else if (opts.from) now = pose(whole(), opts.from);
+      fly(opts.ms ?? 700);
+      return true;
+    },
+    // back to how the whole bike looks inside `within`, or to the picture of the part, still in the same canvas
+    land(within, ms, picture) {
+      goal = picture ? alone() : whole();
+      area = within;
+      turn(goal.yaw ?? 0.32);
+      fly(ms);
     },
     home() {
       if (home || !alive) return;
       home = true;
       only = [];
       paint();
-      dim(false);
       layer.hidden = false;
+      const landed = goal.dark === 0 && !flight;
       goal = whole();
       turn(0.32);
-      move3d(el);
+      moveTo(el, el);
+      fly(landed ? 0 : 500);
     },
     set(next) {
       ({ wear, pins } = next);
@@ -378,7 +487,8 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
       Object.entries(on).forEach(([k, f]) => canvas.removeEventListener(k, f));
       [glass, ...Object.values(tint)].forEach((m) => m.dispose());
       parts.forEach((m) => { m.material = m.userData.plain; });
-      dim(false);
+      floor.visible = true;
+      floor.material.opacity = 1;
       pivot.remove(root);
       canvas.remove();
       layer.remove();

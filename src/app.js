@@ -12985,21 +12985,56 @@ body { background:var(--paper); font-family:var(--font-body); }
 .lr .lr__save:disabled { opacity:1; background:#3a3d2a; color:rgba(255,255,255,.45); }
 @media (max-height:800px) { .lr__part { padding:9px 0; } .lr .lr__panel { padding-top:18px; } }
 
+/* parts */
+.display--thin { font-weight:300; letter-spacing:-.045em; }
+.topbar .display--thin { margin-left:4px; }
+.pills { display:flex; gap:6px; margin:10px -16px 18px; padding:0 16px; overflow-x:auto; scrollbar-width:none; }
+.pills::-webkit-scrollbar { display:none; }
+.pills button { flex:none; height:44px; padding:0 18px; border:none; border-radius:22px; background:#fff; color:var(--ink); font:400 14px var(--font-body); cursor:pointer; }
+.pills .on { background:var(--ink); color:#fff; }
+.partgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.part-card { --c:var(--ink); position:relative; display:block; min-width:0; padding:15px 17px; border:none; border-radius:30px; background:#fff; color:var(--ink);
+  text-align:left; font-family:var(--font-body); cursor:pointer; transition:transform .12s; }
+.part-card:active { transform:scale(.98); }
+.part-card:focus-visible, .pills button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.part-card--over { --c:#EF6A50; }
+.part-card__bike { position:absolute; left:17px; right:17px; top:14px; font-size:12px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.part-card__pic { display:grid; place-items:center; height:128px; margin:16px 0 8px; }
+.still { display:block; width:116px; height:116px; background-size:600% 500%; background-repeat:no-repeat; }
+.part-card__pic .picon { width:58px; height:58px; }
+.part-card__pic .picon svg { width:58px; height:58px; }
+.part-card b, .part-card small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.part-card b { font-size:16px; font-weight:500; }
+.part-card small { margin:2px 0 9px; font-size:12.5px; color:var(--mute); }
+.part-card__track { display:block; height:8px; border-radius:4px; background:#E4E5E2; overflow:hidden; }
+.part-card__track i { display:block; height:100%; border-radius:4px; background:repeating-linear-gradient(115deg, var(--c) 0 3px, transparent 3px 5.5px); }
+.part-card--near .part-card__track i { background-color:var(--accent); }
+
 /* part page */
-.pp { --c:#fff; position:fixed; inset:0; z-index:50; overflow-y:auto; overscroll-behavior:contain; background:#0F1110; color:#fff; animation:fade-in .18s ease; }
+.pp { --c:#fff; position:fixed; inset:0; z-index:50; overflow-y:auto; overscroll-behavior:contain; color:#fff; }
+.pp--in { background:#0F1110; animation:fade-in .18s ease; } .pp:not(.pp--in) { overflow:hidden; }
+.pp__fill { position:fixed; inset:0; } .pp--in .pp__fill { visibility:hidden; }
+.pp__fill > div { position:absolute; inset:0; } .pp__fill > div:last-child { background:#0F1110; }
 .pp--near { --c:var(--accent); } .pp--over { --c:#EF6A50; }
 .pp__first, .pp__more, .pp__cta { width:100%; max-width:430px; margin:0 auto; }
-.pp__first { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
+.pp__first { position:relative; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
   padding:max(20px, calc(env(safe-area-inset-top) + 8px)) 20px calc(104px + env(safe-area-inset-bottom)); }
 .pp__bar { display:flex; align-items:center; justify-content:space-between; margin:0 -4px; }
-.pp .circle:not(.circle--dark), .pp__bell { background:#2A2D2B; color:#fff; }
+.pp__first .circle, .pp__more .circle, .pp__bell { background:#2A2D2B; color:#fff; }
 .pp__pill { display:inline-flex; align-items:center; height:38px; padding:0 18px; border-radius:19px; font-size:14px; background:#2A2D2B; }
 .pp--over .pp__pill { background:#EF6A50; color:#fff; } .pp--near .pp__pill { background:var(--accent); color:var(--ink); }
 .pp h1 { font-family:var(--font-display); font-size:42px; font-weight:300; letter-spacing:-.04em; line-height:1.08; margin-top:clamp(12px, 2.6vh, 22px); overflow-wrap:anywhere; }
 .pp__about { margin-top:6px; font-size:15px; color:#A5AAA5; position:relative; z-index:1; pointer-events:none; }
-.pp .b3d--part, .pp__icon { flex:1 1 0; min-height:230px; margin:-6px -20px -52px; }
+.pp .b3d--part { position:absolute; inset:0; }
+.pp__first > * { position:relative; z-index:1; } .pp__first > .pp__stage { z-index:0; } .pp__first > .b3d--part, .pp__first > .pp__icon { z-index:0; } .pp h1 { pointer-events:none; }
+.pp__stage { flex:1 1 0; min-height:230px; margin:-6px -20px -52px; pointer-events:none; }
+.pp__stage::before, .pp__stage::after { content:''; position:absolute; left:0; right:0; }
+.pp__stage::before { bottom:91%; height:100vh; background:linear-gradient(#0F1110 calc(100% - 34px), transparent); }
+.pp__stage::after { top:72%; height:100vh; background:linear-gradient(transparent, #0F1110 110px); }
+.pp__first > .pp__icon { position:absolute; inset:0 0 14%; }
 .pp__icon { display:grid; place-items:center; padding-bottom:40px; color:rgba(255,255,255,.8); }
 .pp__icon .picon, .pp__icon svg { width:132px; height:132px; }
+.pp__icon .still { width:240px; height:240px; filter:brightness(1.35); }
 .pp__num { position:relative; z-index:1; pointer-events:none; font-family:var(--font-display); font-size:min(88px, 22vw); font-weight:500; letter-spacing:-.045em; line-height:1;
   color:var(--c); font-variant-numeric:normal; margin-left:-3px; }
 .pp__num small { font-size:22px; font-weight:400; letter-spacing:0; color:#A5AAA5; margin-left:5px; }
@@ -13010,10 +13045,10 @@ body { background:var(--paper); font-family:var(--font-body); }
 .pp__down { align-self:center; display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:clamp(4px, 1.6vh, 16px); padding:0 14px; border:none; background:none; color:#A5AAA5; font:inherit; font-size:14px; cursor:pointer; }
 .pp__down svg { width:15px; height:15px; }
 .pp__more { margin-top:calc(-104px - env(safe-area-inset-bottom)); scroll-margin-top:env(safe-area-inset-top); padding:36px 16px calc(120px + env(safe-area-inset-bottom)); }
-.pp .flat { background:#1F2220; } .pp .flat__row + .flat__row { border-color:rgba(255,255,255,.1); }
-.pp .flat__label, .pp .flat__chev, .pp .action, .pp .field__hint { color:#A5AAA5; }
-.pp .note-block { background:#1F2220; border-color:transparent; }
-.pp .action { font-size:12px; } .pp .circle.circle--warnbg { background:rgba(239,106,80,.2); color:#FF8A72; }
+.pp__more .flat { background:#1F2220; } .pp__more .flat__row + .flat__row { border-color:rgba(255,255,255,.1); }
+.pp__more .flat__label, .pp__more .flat__chev, .pp__more .action, .pp__more .field__hint { color:#A5AAA5; }
+.pp__more .note-block { background:#1F2220; border-color:transparent; }
+.pp__more .action { font-size:12px; } .pp__more .circle.circle--warnbg { background:rgba(239,106,80,.2); color:#FF8A72; }
 .pp__cta { position:fixed; left:0; right:0; bottom:0; z-index:2; display:flex; gap:8px; pointer-events:none;
   padding:28px 16px max(20px, env(safe-area-inset-bottom)); background:linear-gradient(rgba(15,17,16,0), #0F1110 22%); }
 .pp__cta button { border:none; cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; }
@@ -13032,9 +13067,7 @@ body { background:var(--paper); font-family:var(--font-body); }
 .b3d--on canvas { opacity:1; }
 .b3d:not(.b3d--on)::after { content:''; position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px;
   border-radius:50%; border:2px solid rgba(15,17,15,.14); border-top-color:var(--ink); animation:spin 1s linear infinite; }
-.b3d--part { position:relative; inset:auto; }
 .b3d--part:not(.b3d--on)::after { border-color:rgba(255,255,255,.18); border-top-color:#fff; }
-.b3d--part canvas { -webkit-mask-image:linear-gradient(transparent, #000 9%, #000 72%, transparent); mask-image:linear-gradient(transparent, #000 9%, #000 72%, transparent); }
 .b3d__pins[hidden] { display:none; }
 .b3d__pins { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .b3d__pin { position:absolute; left:-22px; top:-22px; width:44px; height:44px; padding:0; border:none;
@@ -14373,6 +14406,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
   // the page behind and the top of the phone take the colour of a full-screen page
   function pageColor(a) {
     (0, O.useEffect)(() => {
+      if (!a) return;
       let e = document.querySelector('meta[name="theme-color"]'),
         t = document.body.style.background,
         l = e?.getAttribute("content");
@@ -14380,7 +14414,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
       return () => {
         ((document.body.style.background = t), e?.setAttribute("content", l));
       };
-    }, []);
+    }, [a]);
   }
   /* ---- New ride: a dial for the distance and what it does to the parts ---- */
   var DIAL_MAX = 300, // km on the dial, a longer ride can be typed
@@ -15294,6 +15328,78 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
       ],
     });
   }
+  // ---- a part's page grows out of what was tapped: the 3D card, or a row in a list ----
+  var tapped = null;
+  document.addEventListener("click", (a) => (tapped = a.target.closest?.(".stat-card--tap, .flat__row, .part-card")), !0);
+  var OPEN_MS = 700,
+    CLOSE_MS = 500;
+  function takeOff() {
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches || !document.body.animate) return null;
+    let a = live3d?.el.closest(".hero")?.getBoundingClientRect(),
+      e = a && Math.min(a.bottom, innerHeight) - Math.max(a.top, 0) > a.height * 0.45;
+    if (e) return { card: live3d.el.closest(".hero"), bike: live3d.el };
+    return tapped?.isConnected && tapped.offsetWidth ? { card: tapped, bike: tapped, row: !0, still: tapped.querySelector(".still") } : null;
+  }
+  function usePageFlight(a, e) {
+    let t = (0, O.useRef)(null),
+      [l, u] = (0, O.useState)(!1);
+    (0, O.useLayoutEffect)(() => {
+      let o = takeOff(),
+        i = a.current;
+      if (!o) return u(!0);
+      let f = o.card.getBoundingClientRect(),
+        r = getComputedStyle(o.card),
+        c = i.querySelector(".pp__fill"),
+        g = o.card.cloneNode(!0),
+        v = `${f.top}px ${innerWidth - f.right}px ${innerHeight - f.bottom}px ${f.left}px`,
+        h = (x, I) => x && t.current.anims.push(x.animate(I, { duration: OPEN_MS, fill: "both" })),
+        easing = "cubic-bezier(.3,0,.1,1)";
+      g.querySelectorAll("canvas, .b3d__pins").forEach((x) => x.remove());
+      g.style.cssText = `position:absolute;box-sizing:border-box;margin:0;left:${f.left}px;top:${f.top}px;width:${f.width}px;height:${f.height}px;color:${r.color}`;
+      ((c.style.background = r.backgroundImage === "none" && r.backgroundColor === "rgba(0, 0, 0, 0)" ? "#fff" : r.background),
+        c.firstChild.replaceChildren(g),
+        (i.style.animation = "none"),
+        (t.current = { ...o, anims: [], width: innerWidth }));
+      (h(c, { clipPath: [`inset(${v} round ${parseFloat(r.borderRadius) || 18}px)`, "inset(0px round 0px)"], easing }),
+        h(c.firstChild, [{ opacity: 1 }, { opacity: 0, offset: 0.35 }, { opacity: 0 }]),
+        h(c.lastChild, [{ opacity: 0 }, { opacity: 1, offset: 0.6 }, { opacity: 1 }]),
+        h(i.querySelector(".pp__more"), [{ opacity: 0 }, { opacity: 0, offset: 0.95 }, { opacity: 1 }]),
+        h(i.querySelector(".pp__stage"), [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }]),
+        o.row && h(i.querySelector(".b3d--part"), [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }]));
+      // from a small card the bike stays inside the growing card
+      let b3d = o.row && i.querySelector(".b3d--part"),
+        w = b3d?.getBoundingClientRect();
+      b3d &&
+        h(b3d, {
+          clipPath: [
+            `inset(${f.top - w.top}px ${w.right - f.right}px ${w.bottom - f.bottom}px ${f.left - w.left}px round ${parseFloat(r.borderRadius) || 18}px)`,
+            "inset(0px round 0px)",
+          ],
+          easing,
+        });
+      for (let x of i.querySelectorAll("[data-in]"))
+        h(x, [
+          { opacity: 0, transform: "translateY(14px)" },
+          { opacity: 0, transform: "translateY(14px)", offset: 0.45, easing: "ease-out" },
+          { opacity: 1, transform: "none" },
+        ]);
+      let q = t.current;
+      q.anims[0].finished.then(() => q.closing || ((q.done = !0), u(!0)), () => {});
+      return () => q.anims.forEach((x) => x.cancel());
+    }, []);
+    return {
+      flight: t,
+      landed: l,
+      close: () => {
+        let o = t.current;
+        if (o?.closing) return;
+        if (!o || o.width !== innerWidth || !o.card.isConnected || a.current.scrollTop > 150) return e();
+        ((o.closing = !0), (a.current.scrollTop = 0), u(!1), o.view?.land(o.still || o.bike, CLOSE_MS, !!o.still));
+        for (let i of o.anims) ((i.playbackRate = -OPEN_MS / CLOSE_MS), i.play());
+        o.anims[0].finished.then(e, e);
+      },
+    };
+  }
   var dayMonth = (a) => {
       let e = new Date(a + "T00:00:00"),
         t = { day: "numeric", month: "short" };
@@ -15322,8 +15428,10 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
     onBike,
     onClose: close,
   }) {
-    pageColor("#0F1110");
-    let more = (0, O.useRef)(null);
+    let more = (0, O.useRef)(null),
+      root = (0, O.useRef)(null),
+      { flight, landed, close: leave } = usePageFlight(root, close);
+    pageColor(landed ? "#0F1110" : null);
     let x = Cu[bn[a.type] || a.type] || Cu.other,
       I = jt(t, a.id),
       q = e.find((n) => n.id === I),
@@ -15365,41 +15473,48 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
         !a.retired && q && `on ${q.name} since ${dayMonth(L)}`,
       ].filter(Boolean).join(", ");
     return (0, d.jsxs)("div", {
-      className: `pp pp--${a.retired || !I ? "ok" : s}`,
+      className: `pp pp--${a.retired || !I ? "ok" : s}${landed ? " pp--in" : ""}`,
+      ref: root,
       role: "dialog",
       "aria-label": a.name,
       children: [
         (0, d.jsxs)("div", {
+          className: "pp__fill",
+          "aria-hidden": "true",
+          children: [(0, d.jsx)("div", {}), (0, d.jsx)("div", {})],
+        }),
+        (0, d.jsxs)("div", {
           className: "pp__first",
           children: [
+            (0, d.jsx)(PartStage, { part: a, bike: a.retired ? null : q, lastKind: kindOf(lastBike(a, t, e)), state: s, onBike, onPick: pick, flight }),
             (0, d.jsxs)("div", {
-              className: "pp__bar",
+              className: "pp__bar", "data-in": "",
               children: [
                 (0, d.jsx)("button", {
                   className: "circle",
                   "aria-label": "Close",
-                  onClick: close,
+                  onClick: leave,
                   children: (0, d.jsx)(Ll, { style: { transform: "scaleX(-1)" } }),
                 }),
                 pill && (0, d.jsx)("span", { className: "pp__pill", children: pill }),
               ],
             }),
-            (0, d.jsx)("h1", { children: a.name }),
-            (0, d.jsx)("p", { className: "pp__about", children: about ? about[0].toUpperCase() + about.slice(1) : "\xA0" }),
-            (0, d.jsx)(PartStage, { part: a, bike: a.retired ? null : q, state: s, onBike, onPick: pick }),
+            (0, d.jsx)("h1", { "data-in": "", children: a.name }),
+            (0, d.jsx)("p", { className: "pp__about", "data-in": "", children: about ? about[0].toUpperCase() + about.slice(1) : "\xA0" }),
+            (0, d.jsx)("div", { className: "pp__stage" }),
             (0, d.jsxs)("p", {
-              className: "pp__num",
+              className: "pp__num", "data-in": "",
               children: [Da(M), (0, d.jsx)("small", { children: "km" })],
             }),
             a.interval_m
               ? (0, d.jsxs)(d.Fragment, {
                   children: [
                     (0, d.jsx)("div", {
-                      className: "pp__track",
+                      className: "pp__track", "data-in": "",
                       children: (0, d.jsx)("i", { style: { width: `${m}%` } }),
                     }),
                     (0, d.jsxs)("p", {
-                      className: "pp__scale",
+                      className: "pp__scale", "data-in": "",
                       children: [
                         (0, d.jsx)("span", { children: "0 km" }),
                         (0, d.jsxs)("b", { children: ["Replace at ", Da(a.interval_m), " km"] }),
@@ -15408,11 +15523,11 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
                   ],
                 })
               : (0, d.jsx)("p", {
-                  className: "pp__scale",
+                  className: "pp__scale", "data-in": "",
                   children: (0, d.jsx)("span", { children: "No service interval set" }),
                 }),
             (0, d.jsxs)("button", {
-              className: "pp__down",
+              className: "pp__down", "data-in": "",
               onClick: () =>
                 more.current.scrollIntoView({
                   behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth",
@@ -15662,7 +15777,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
           ],
         }),
         (0, d.jsxs)("div", {
-          className: "pp__cta",
+          className: "pp__cta", "data-in": "",
           children: [
             (0, d.jsxs)("button", {
               className: "pp__main",
@@ -16444,7 +16559,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
         (0, d.jsx)("button", {
           className: a === "storage" ? "on" : "",
           onClick: t,
-          "aria-label": "Storage",
+          "aria-label": "Parts",
           children: (0, d.jsx)(yu, {}),
         }),
         (0, d.jsx)("button", {
@@ -16720,97 +16835,117 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
       ],
     });
   }
-  function Dm({ parts: a, installs: e, rides: t, bikes: l, onAddPart: u, onEditPart: o }) {
-    let [i, f] = (0, O.useState)(!1),
-      r = a.filter((h) => !h.retired),
-      c = r.filter((h) => !jt(e, h.id)),
-      g = r.filter((h) => jt(e, h.id)),
-      v = a.filter((h) => h.retired);
+  /* ---- Parts page: every part with a picture of its 3D model ---- */
+  // the order of the pictures in bikes/<kind>-parts.webp, 6 in a row
+  var STILLS =
+      "chain tyre rim spokes hub axle cassette pads caliper rotor lever crank bb chainring fd rd hanger shifter bar grips stem headset fork frame saddle seatpost pedals cage bottle".split(
+        " ",
+      ),
+    NO_STILL = ["bb", "hanger", "headset"]; // too plain to recognise, the drawn icon says more
+  function PartPic({ part: a, kind: e }) {
+    let t = STILLS.indexOf((parts3d(a)[0] || "").replace(/_[fr]$/, ""));
+    return t < 0 || NO_STILL.includes(STILLS[t])
+      ? (0, d.jsx)(Iu, { type: a.type })
+      : (0, d.jsx)("span", {
+          className: "still",
+          style: {
+            backgroundImage: `url(bikes/${e || "road"}-parts.webp)`,
+            backgroundPosition: `${(t % 6) * 20}% ${Math.floor(t / 6) * 25}%`,
+          },
+        });
+  }
+  // the bike a part is on, or was on last
+  var lastBike = (a, e, t) => {
+      let l = e.filter((u) => u.part_id === a.id).sort((u, o) => o.from_date.localeCompare(u.from_date)),
+        u = l.find((o) => !o.to_date) || l[0];
+      return u && t.find((o) => o.id === u.bike_id);
+    },
+    kindOf = (a) => (a && BIKE_3D[a.type || "road"]) || "road";
+  var partsTab = "bikes"; // stays while the app is open
+  function PartsScreen({ parts: a, installs: e, rides: t, bikes: l, onAddPart: u, onEditPart: o }) {
+    let [i, f] = (0, O.useState)(partsTab),
+      r = a.map((x) => {
+        let I = lastBike(x, e, l),
+          q = Au(x, e, t),
+          M = x.retired ? "retired" : jt(e, x.id) ? "bikes" : "shelf";
+        return { part: x, bike: I, used: q, tab: M, share: x.interval_m ? q / x.interval_m : -1 };
+      }),
+      c = [
+        ["bikes", "On bikes", "No parts on your bikes yet. Add one with the plus."],
+        ["shelf", "On the shelf", "Nothing on the shelf. Take a part off a bike or add one here."],
+        ["retired", "Retired", "No retired parts yet."],
+      ],
+      g = r.filter((x) => x.tab === i).sort((x, I) => I.share - x.share),
+      v = l.filter((x) => !x.retired).length > 1;
+    (0, O.useEffect)(() => {
+      // the 3D code is ready by the time a part is tapped
+      let x = setTimeout(() => get3d().then((I) => g[0]?.bike && I.preload(kindOf(g[0].bike))).catch(() => {}), 600);
+      return () => clearTimeout(x);
+    }, []);
     return (0, d.jsxs)("div", {
       className: "app",
       children: [
         (0, d.jsxs)("div", {
           className: "topbar",
           children: [
-            (0, d.jsx)("span", {}),
+            (0, d.jsx)("h1", { className: "display display--thin", children: "Parts" }),
             (0, d.jsx)("button", {
-              className: "circle circle--light",
+              className: "circle circle--dark",
               "aria-label": "Add part",
               onClick: u,
               children: (0, d.jsx)(Ce, {}),
             }),
           ],
         }),
-        (0, d.jsx)("h1", { className: "display", children: "Storage" }),
-        (0, d.jsx)("p", {
-          className: "display__sub",
-          children:
-            r.length === 0
-              ? "No parts yet"
-              : `${r.length} part${r.length !== 1 ? "s" : ""} \xB7 ${c.length} on the shelf`,
-        }),
         (0, d.jsx)("div", {
-          className: "section-head",
-          children: (0, d.jsx)("h2", { children: "On the shelf" }),
+          className: "pills",
+          role: "tablist",
+          children: c.map(([x, I]) =>
+            (0, d.jsxs)(
+              "button",
+              {
+                role: "tab",
+                "aria-selected": x === i,
+                className: x === i ? "on" : "",
+                onClick: () => f((partsTab = x)),
+                children: [I, " ", r.filter((q) => q.tab === x).length],
+              },
+              x,
+            ),
+          ),
         }),
-        c.length === 0
+        g.length
           ? (0, d.jsx)("div", {
-              className: "empty",
-              children: "Nothing on the shelf. Dismount a part from a bike or add one here.",
-            })
-          : (0, d.jsx)("div", {
-              className: "flat",
-              children: c.map((h) =>
-                (0, d.jsx)(qi, { p: h, installs: e, rides: t, onOpen: () => o(h) }, h.id),
-              ),
-            }),
-        (0, d.jsx)("div", {
-          className: "section-head",
-          children: (0, d.jsx)("h2", { children: "On bikes" }),
-        }),
-        g.length === 0
-          ? (0, d.jsx)("div", { className: "empty", children: "No parts mounted yet." })
-          : (0, d.jsx)("div", {
-              className: "flat",
-              children: g.map((h) => {
-                let x = l.find((I) => I.id === jt(e, h.id));
-                return (0, d.jsx)(
-                  qi,
+              className: "partgrid",
+              children: g.map(({ part: x, bike: I, used: q, share: M, tab: s }) =>
+                (0, d.jsxs)(
+                  "button",
                   {
-                    p: h,
-                    installs: e,
-                    rides: t,
-                    meta: x ? `on ${x.name}` : "mounted",
-                    onOpen: () => o(h),
+                    className: `part-card part-card--${s === "bikes" ? Sn(q, x.interval_m) : "ok"}`,
+                    onClick: () => o(x),
+                    children: [
+                      v && I && (0, d.jsx)("span", { className: "part-card__bike", children: I.name }),
+                      (0, d.jsx)("span", {
+                        className: "part-card__pic",
+                        "aria-hidden": "true",
+                        children: (0, d.jsx)(PartPic, { part: x, kind: kindOf(I) }),
+                      }),
+                      (0, d.jsx)("b", { children: x.name }),
+                      (0, d.jsx)("small", {
+                        children: x.interval_m ? `${Da(q)} of ${Da(x.interval_m)} km` : `${Da(q)} km`,
+                      }),
+                      (0, d.jsx)("span", {
+                        className: "part-card__track",
+                        style: M < 0 ? { visibility: "hidden" } : null,
+                        children: (0, d.jsx)("i", { style: { width: `${Math.min(100, Math.max(0, M) * 100)}%` } }),
+                      }),
+                    ],
                   },
-                  h.id,
-                );
-              }),
-            }),
-        v.length > 0 &&
-          (0, d.jsxs)(d.Fragment, {
-            children: [
-              (0, d.jsxs)("div", {
-                className: "section-head",
-                children: [
-                  (0, d.jsxs)("h2", { children: ["Retired \xB7 ", v.length] }),
-                  (0, d.jsx)("button", {
-                    className: "circle circle--light circle--sm",
-                    "aria-label": i ? "Hide retired parts" : "Show retired parts",
-                    onClick: () => f(!i),
-                    children: i ? (0, d.jsx)(Yt, {}) : (0, d.jsx)(Ll, {}),
-                  }),
-                ],
-              }),
-              i &&
-                (0, d.jsx)("div", {
-                  className: "flat",
-                  children: v.map((h) =>
-                    (0, d.jsx)(qi, { p: h, installs: e, rides: t, onOpen: () => o(h) }, h.id),
-                  ),
-                }),
-            ],
-          }),
+                  x.id,
+                ),
+              ),
+            })
+          : (0, d.jsx)("div", { className: "empty", children: c.find((x) => x[0] === i)[2] }),
       ],
     });
   }
@@ -16853,23 +16988,34 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
   }
   // The picture on a part's page: the 3D bike flown to that part. It borrows the bike page's
   // 3D when that is open, and loads its own when the part was opened from Storage.
-  function PartStage({ part: a, bike: e, state: t, onBike: l, onPick: u }) {
+  function PartStage({ part: a, bike: e, lastKind, state: t, onBike: l, onPick: u, flight }) {
     let o = (0, O.useRef)(null),
       i = (0, O.useRef)(null),
       f = (0, O.useRef)(null),
-      [r, c] = (0, O.useState)(!1),
+      [r, c] = (0, O.useState)(() => !!e && live3d?.bikeId === e.id),
       [g, v] = (0, O.useState)(!1),
       on = parts3d(a),
       kind = e && !e.trainer && on.length ? BIKE_3D[e.type || "road"] : null;
     f.current = { pick: (x) => {
         let y = pick3d(l, x);
         y && y.id !== a.id && u(y);
-      }, look: () => i.current?.focus(o.current, on, t) };
+      }, look: (x) => {
+        let y = flight.current;
+        if (!i.current) return;
+        y && (y.view = i.current);
+        let ok = i.current.focus(o.current, on, t, {
+          area: o.current.parentNode.querySelector(".pp__stage"),
+          from: x && y?.row ? y.bike : null,
+          still: x && !y?.done ? y?.still : null,
+          ms: y || !x ? OPEN_MS : 0,
+        });
+        ok || v(!0); // this bike's model has no such part
+      } };
     (0, O.useLayoutEffect)(() => {
       if (!kind) return;
       let off = !1,
         own = null;
-      (v(!1), c(!1));
+      (v(!1), c(live3d?.bikeId === e.id));
       Promise.resolve(wait3d)
         .then(async () => {
           if (off) return;
@@ -16882,7 +17028,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
               onPick: (x) => f.current.pick(x),
             });
           if (off) return own?.stop();
-          (f.current.look(), c(!0));
+          (f.current.look(!0), c(!0));
         })
         .catch((x) => {
           (console.error("3D part failed", x), off || v(!0));
@@ -16896,7 +17042,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
     }, [a.id, a.type, a.name, t]);
     return kind && !g
       ? (0, d.jsx)("div", { ref: o, className: `b3d b3d--part${r ? " b3d--on" : ""}` }, "3d")
-      : (0, d.jsx)("div", { className: "pp__icon", children: (0, d.jsx)(Iu, { type: a.type }) }, "icon");
+      : (0, d.jsx)("div", { className: "pp__icon", children: (0, d.jsx)(PartPic, { part: a, kind: lastKind }) }, "icon");
   }
   function Bike3D({ bikeId, kind, parts: a, installs: e, rides: t, onPick: l, onFail: u }) {
     let o = (0, O.useRef)(null),
@@ -16946,7 +17092,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
         .then((v) => {
           if (!v) return;
           if (off) return v.stop();
-          ((i.current = v), (live3d = { view: v, bikeId }), v.set(f.current.look), c(!0));
+          ((i.current = v), (live3d = { view: v, bikeId, el: o.current }), v.set(f.current.look), c(!0));
         })
         .catch((x) => {
           (console.error("3D bike failed", x), off || f.current.fail());
@@ -18064,7 +18210,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align:left; margin:0; }
           : I.screen === "stats"
             ? (V = (0, d.jsx)(Mm, { bikes: t, rides: u, parts: i, installs: r, service: g }))
             : I.screen === "storage"
-              ? (V = (0, d.jsx)(Dm, {
+              ? (V = (0, d.jsx)(PartsScreen, {
                   parts: i,
                   installs: r,
                   rides: u,
