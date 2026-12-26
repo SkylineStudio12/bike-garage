@@ -12931,7 +12931,7 @@ body { background:var(--paper); font-family:var(--font-body); }
 .b3d--on canvas { opacity:1; }
 .b3d:not(.b3d--on)::after { content:''; position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px;
   border-radius:50%; border:2px solid rgba(15,17,15,.14); border-top-color:var(--ink); animation:spin 1s linear infinite; }
-.overlay--3d { flex-direction:column; align-items:center; justify-content:flex-start; background:var(--paper); }
+.overlay.overlay--3d { flex-direction:column; align-items:center; justify-content:flex-start; background:var(--paper); }
 .overlay--3d .sheet { flex:1; min-height:0; max-height:none; position:relative; margin-top:-24px;
   box-shadow:0 -8px 24px rgba(15,17,15,.1); }
 .b3d--part { position:relative; inset:auto; flex:none; width:100%; max-width:430px;

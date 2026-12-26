@@ -253,6 +253,19 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
     ray.setFromCamera(p2, camera);
     return ray.intersectObjects(parts, false)[0]?.object.userData.part;
   };
+  const chainGap = (x, y) => {
+    if (Math.cos(yaw) < 0.2) return Infinity; // seen from the other side it is behind the bike
+    const b = canvas.getBoundingClientRect();
+    let best = Infinity;
+    parts.filter((m) => m.userData.part === 'chain').forEach((m) => {
+      const at = m.geometry.attributes.position;
+      for (let i = 0; i < at.count; i += 12) {
+        v.fromBufferAttribute(at, i).applyMatrix4(m.matrixWorld).project(camera);
+        best = Math.min(best, Math.hypot(b.left + ((v.x + 1) / 2) * b.width - x, b.top + ((1 - v.y) / 2) * b.height - y));
+      }
+    });
+    return best;
+  };
   const down = (e) => {
     from = { x: e.clientX, y: e.clientY, yaw: to, moved: false };
     canvas.setPointerCapture(e.pointerId);
@@ -273,6 +286,9 @@ export async function show({ el, kind, base = 'bikes/', wear = {}, pins = [], on
       const g = hit(e.clientX + d * Math.cos(i * 0.785), e.clientY + d * Math.sin(i * 0.785));
       if (g && !near.includes(g)) near.push(g);
     }
+    // the chain is two pixels thin and slips between those points: measure how far it is instead
+    const gap = chainGap(e.clientX, e.clientY);
+    if (gap < 12) near[gap < 7 ? 'unshift' : 'push']('chain');
     if (near.length) onPick({ near });
   };
   const on = { pointerdown: down, pointermove: move, pointerup: up, pointercancel: up };
